@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TSC Admin Setup</title>
+</head>
+<body>
+  <h2>Administrator Setup</h2>
+  <button onclick="setup()">Assign Admin Access</button>
+  <p id="status"></p>
+
+  <script>
+    async function setup() {
+      const secret = prompt("Enter your private setup secret:");
+      if (!secret) return;
+
+      const status = document.getElementById("status");
+      status.textContent = "Processing...";
+
+      try {
+        const response = await fetch("/api/set-admin", {
+          method: "POST",
+          headers: {
+            "x-setup-secret": secret
+          }
+        });
+
+        const result = await response.json();
+        status.textContent = result.message || result.error;
+      } catch (error) {
+        status.textContent = "Request failed.";
+      }
+    }
+  </script>
+</body>
+</html>
