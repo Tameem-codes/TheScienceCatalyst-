@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSC Administration — TheScienceCatalyst</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0b1c33;
+      --navy-soft: #13294b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef9c3;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 10px;
+      --serif: "Newsreader", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    [data-theme="dark"] {
+      --navy: #071120;
+      --navy-soft: #10213b;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --bg: #0b1320;
+      --surface: #111c2e;
+      --surface-alt: #18263d;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #23334d;
+      --success: #4ade80;
+      --success-bg: rgba(21, 128, 61, 0.2);
+      --warn: #facc15;
+      --warn-bg: rgba(161, 98, 7, 0.22);
+      --danger: #f87171;
+      --danger-bg: rgba(185, 28, 28, 0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    h1, h2, h3 { font-family: var(--serif); margin: 0 0 0.5rem; }
+    button, input, select, textarea { font-family: inherit; font-size: 0.92rem; }
+    .hidden { display: none !important; }
+
+    /* Auth Gate */
+    .gate-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: var(--navy);
+    }
+    .gate-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Admin Shell */
+    .shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: var(--navy);
+      color: #fff;
+      padding: 1.25rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .sidebar-brand {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 0.4rem 0.65rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 0.65rem;
+    }
+    .sidebar-brand span { display: block; font-family: var(--sans); font-size: 0.72rem; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.1em; }
+    .side-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.82);
+      text-align: left;
+      padding: 0.62rem 0.75rem;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .side-btn:hover, .side-btn.active { background: rgba(255, 255, 255, 0.15); color: #fff; }
+    .side-sep { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.45); padding: 0.8rem 0.75rem 0.25rem; }
+    .side-footer { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.82rem; color: rgba(255, 255, 255, 0.72); }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+    .content-area { padding: 1.5rem; max-width: 1280px; width: 100%; }
+    .mobile-menu-btn { display: none; }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .mobile-menu-btn { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 260px;
+        z-index: 120;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      .sidebar.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); }
+    }
+
+    /* UI Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.52rem 0.95rem;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 0.34rem 0.65rem; font-size: 0.78rem; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+    /* Stats & Tables */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-family: var(--serif); font-size: 1.9rem; font-weight: 700; margin-top: 0.25rem; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .toolbar-left { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; flex: 1; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.7rem 0.65rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); background: var(--surface-alt); }
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .badge-approved, .badge-published { background: var(--success-bg); color: var(--success); border-color: transparent; }
+    .badge-pending, .badge-draft { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+    .badge-rejected { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 17, 32, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 300;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.35rem;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .toast-wrap { position: fixed; bottom: 1rem; right: 1rem; z-index: 400; display: flex; flex-direction: column; gap: 0.45rem; max-width: 340px; }
+    .toast { padding: 0.7rem 0.95rem; border-radius: 8px; background: var(--navy); color: #fff; font-size: 0.86rem; border-left: 4px solid var(--accent); box-shadow: 0 8px 20px rgba(0,0,0,0.28); }
+    .toast.success { border-left-color: #22c55e; }
+    .toast.error { border-left-color: #ef4444; }
+    .helper { font-size: 0.8rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <!-- ADMIN AUTH GATE -->
+  <div id="authGate" class="gate-wrap">
+    <div class="gate-card">
+      <div style="font-size:0.76rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--accent); font-weight:700; margin-bottom:0.35rem;">TheScienceCatalyst</div>
+      <h2>Administrator Sign In</h2>
+      <p class="helper" style="margin-top:0; margin-bottom:1.25rem;">Access requires a Firebase Authentication account granted the server-side <code>admin: true</code> custom claim.</p>
+
+      <div id="unauthorizedBox" class="hidden" style="background:var(--danger-bg); color:var(--danger); padding:0.9rem; border-radius:8px; margin-bottom:1rem; font-size:0.86rem;">
+        <strong>Access Denied:</strong> This account does not have administrator privileges. Redirecting or sign out below.
+        <div style="margin-top:0.65rem; display:flex; gap:0.5rem;">
+          <button class="btn btn-danger btn-sm" id="unauthSignOutBtn">Sign Out</button>
+          <a class="btn btn-outline btn-sm" href="/user.html">Return to Public Site</a>
+        </div>
+      </div>
+
+      <button class="btn btn-outline" style="width:100%; margin-bottom:0.9rem;" id="adminGoogleBtn">Sign In with Google</button>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminEmail">Administrator Email</label>
+          <input id="adminEmail" type="email" class="input" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <input id="adminPassword" type="password" class="input" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="adminLoginBtn">Verify &amp; Enter Dashboard</button>
+      </form>
+      <div style="margin-top:1rem; text-align:center;">
+        <a href="/user.html" class="helper">&larr; Back to TheScienceCatalyst Public Site</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN SHELL (Rendered ONLY after verified custom claim) -->
+  <div id="adminShell" class="shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">TheScienceCatalyst <span>Admin Console</span></div>
+      <button class="side-btn active" data-section="overview">Overview</button>
+      <div class="side-sep">Content Management</div>
+      <button class="side-btn" data-section="research">Research Papers</button>
+      <button class="side-btn" data-section="interviews">Interviews</button>
+      <button class="side-btn" data-section="podcasts">Podcasts</button>
+      <button class="side-btn" data-section="articles">Scientific Articles</button>
+      <button class="side-btn" data-section="events">Events &amp; Competitions</button>
+      <button class="side-btn" data-section="categories">Categories</button>
+      <div class="side-sep">Community</div>
+      <button class="side-btn" data-section="members">Memberships</button>
+      <button class="side-btn" data-section="applications">Event Applications</button>
+
+      <div class="side-footer">
+        <div id="adminUserEmail" style="word-break:break-all; margin-bottom:0.5rem;"></div>
+        <div style="display:flex; gap:0.4rem;">
+          <a class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.25); text-decoration:none;" href="/user.html" target="_blank" rel="noopener noreferrer">View Site</a>
+          <button class="btn btn-danger btn-sm" id="adminLogoutBtn">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <button class="btn btn-outline btn-sm mobile-menu-btn" id="sidebarToggle">&#9776; Menu</button>
+          <h2 id="sectionHeading" style="margin:0; font-size:1.3rem;">Overview</h2>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <button class="btn btn-outline btn-sm" id="refreshAllBtn">Refresh Data</button>
+          <button class="btn btn-outline btn-sm" id="themeToggle">Theme</button>
+        </div>
+      </header>
+
+      <main class="content-area" id="mainArea"></main>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="margin:0;"></h3>
+        <button class="btn btn-outline btn-sm" id="modalCloseBtn">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signOut,
+      onAuthStateChanged,
+      sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      orderBy,
+      limit,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC4NQKlLtz2kMzMKj_z_4To3pdflDzZI5o",
+      authDomain: "olympiadjourney-a61a2.firebaseapp.com",
+      projectId: "olympiadjourney-a61a2",
+      storageBucket: "olympiadjourney-a61a2.firebasestorage.app",
+      messagingSenderId: "26608620415",
+      appId: "1:26608620415:web:57f1be2aa0a00c302d004a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // ---------------- STATE ----------------
+    const state = {
+      adminUser: null,
+      section: "overview",
+      data: {
+        users: [],
+        members: [],
+        research: [],
+        interviews: [],
+        podcasts: [],
+        articles: [],
+        events: [],
+        applications: [],
+        categories: []
+      },
+      filters: { q: "", status: "all", country: "all" }
+    };
+
+    // ---------------- CMS SCHEMAS ----------------
+    const SCHEMAS = {
+      research: {
+        label: "Research Papers",
+        singular: "Research Paper",
+        titleField: "title",
+        hasPublish: true,
+        hasFeatured: true,
+        fields: [
+          { name: "title", label: "Paper Title", type: "text", required: true },
+          { name: "author", label: "Author Name", type: "text", required: true },
+          { name: "affiliation", label: "Author Affiliation", type: "text" },
+          { name: "category", label: "Subject Category", type: "category", required: true },
+          { name: "pdfUrl", label: "External PDF URL (HTTPS)", type: "url", required: true },
+          { name: "thumbnailUrl", label: "Cover Image URL (HTTPS, optional)", type: "url" },
+          { name: "abstract", label: "Abstract", type: "textarea", required: true },
+          { name: "published", label: "Published (visible to public)", type: "checkbox" },
+          { name: "featured", label: "Featured on Homepage", type: "checkbox" }
+        ]
+      },
+      interviews: {
+        label: "Interviews",
+        singular: "Interview",
+        titleField: "title",
+        hasPublish: true,
+        hasFeatured: true,
+        fields: [
+          { name: "title", label: "Interview Title", type: "text", required: true },
+          { name: "guestName", label: "Guest Name", type: "text", required: true },
+          { name: "designation", label: "Guest Designation", type: "text", required: true },
+          { name: "category", label: "Subject Category", type: "category", required: true },
+          { name: "youtubeUrl", label: "YouTube URL (HTTPS)", type: "url", required: true },
+          { name: "thumbnailUrl", label: "Thumbnail URL (HTTPS, optional)", type: "url" },
+          { name: "biography", label: "Guest Biography", type: "textarea" },
+          { name: "description", label: "Interview Description", type: "textarea", required: true },
+          { name: "published", label: "Published", type: "checkbox" },
+          { name: "featured", label: "Featured", type: "checkbox" }
+        ]
+      },
+      podcasts: {
+        label: "Podcasts",
+        singular: "Podcast Episode",
+        titleField: "title",
+        hasPublish: true,
+        hasFeatured: false,
+        fields: [
+          { name: "title", label: "Episode Title", type: "text", required: true },
+          { name: "episodeNumber", label: "Episode Number", type: "number", required: true },
+          { name: "host", label: "Host", type: "text", required: true },
+          { name: "guest", label: "Guest", type: "text" },
+          { name: "category", label: "Category", type: "category", required: true },
+          { name: "mediaUrl", label: "YouTube or External Audio URL (HTTPS)", type: "url", required: true },
+          { name: "thumbnailUrl", label: "Thumbnail URL (HTTPS, optional)", type: "url" },
+          { name: "description", label: "Description", type: "textarea", required: true },
+          { name: "published", label: "Published", type: "checkbox" }
+        ]
+      },
+      articles: {
+        label: "Scientific Articles",
+        singular: "Article",
+        titleField: "title",
+        hasPublish: true,
+        hasFeatured: true,
+        fields: [
+          { name: "title", label: "Article Title", type: "text", required: true },
+          { name: "author", label: "Author", type: "text", required: true },
+          { name: "category", label: "Category", type: "category", required: true },
+          { name: "thumbnailUrl", label: "Cover Image URL (HTTPS, optional)", type: "url" },
+          { name: "description", label: "Short Description", type: "textarea", required: true },
+          { name: "content", label: "Full Article Content", type: "textarea", rows: 8, required: true },
+          { name: "published", label: "Published", type: "checkbox" },
+          { name: "featured", label: "Featured", type: "checkbox" }
+        ]
+      },
+      events: {
+        label: "Events & Competitions",
+        singular: "Event",
+        titleField: "name",
+        hasPublish: true,
+        hasFeatured: true,
+        fields: [
+          { name: "name", label: "Event Name", type: "text", required: true },
+          { name: "category", label: "Event Category", type: "category", required: true },
+          { name: "startDate", label: "Start Date", type: "date", required: true },
+          { name: "endDate", label: "End Date", type: "date" },
+          { name: "registrationDeadline", label: "Registration Deadline", type: "date", required: true },
+          { name: "eligibility", label: "Eligibility", type: "text", required: true },
+          { name: "posterUrl", label: "Event Poster URL (HTTPS, optional)", type: "url" },
+          { name: "applicationLink", label: "External Form Link (HTTPS, optional)", type: "url" },
+          { name: "description", label: "Event Description", type: "textarea", required: true },
+          { name: "registrationOpen", label: "Registration Open", type: "checkbox" },
+          { name: "published", label: "Published", type: "checkbox" },
+          { name: "featured", label: "Featured", type: "checkbox" }
+        ]
+      },
+      categories: {
+        label: "Categories",
+        singular: "Category",
+        titleField: "name",
+        hasPublish: false,
+        hasFeatured: false,
+        fields: [
+          { name: "name", label: "Category Name", type: "text", required: true },
+          { name: "description", label: "Description", type: "textarea" }
+        ]
+      }
+    };
+
+    // ---------------- HELPERS ----------------
+    const $ = (id) => document.getElementById(id);
+
+    function esc(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function validateHttpsUrl(url) {
+      if (!url) return true;
+      try {
+        const u = new URL(url.trim());
+        return u.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function tsToMillis(ts) {
+      if (!ts) return 0;
+      if (typeof ts.toMillis === "function") return ts.toMillis();
+      if (ts.seconds) return ts.seconds * 1000;
+      return Date.parse(ts) || 0;
+    }
+
+    function formatDate(ts) {
+      const ms = tsToMillis(ts);
+      if (!ms) return "—";
+      return new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function toast(msg, type = "info") {
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      $("toastWrap").appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function openModal(title, html) {
+      $("modalTitle").textContent = title;
+      $("modalBody").innerHTML = html;
+      $("modalBackdrop").classList.add("open");
+    }
+    function closeModal() {
+      $("modalBackdrop").classList.remove("open");
+      $("modalBody").innerHTML = "";
+    }
+    $("modalCloseBtn").addEventListener("click", closeModal);
+    $("modalBackdrop").addEventListener("click", (e) => { if (e.target === $("modalBackdrop")) closeModal(); });
+
+    // ---------------- THEME ----------------
+    const savedTheme = localStorage.getItem("tsc_admin_theme") || "light";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    $("themeToggle").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("tsc_admin_theme", next);
+    });
+
+    // ---------------- ADMIN AUTHENTICATION ----------------
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        state.adminUser = null;
+        $("adminShell").classList.add("hidden");
+        $("authGate").classList.remove("hidden");
+        $("unauthorizedBox").classList.add("hidden");
+        return;
+      }
+
+      try {
+        // Force token refresh so newly granted/revoked custom claims apply immediately
+        const tokenResult = await user.getIdTokenResult(true);
+        if (tokenResult.claims && tokenResult.claims.admin === true) {
+          state.adminUser = user;
+          $("adminUserEmail").textContent = user.email || user.uid;
+          $("authGate").classList.add("hidden");
+          $("adminShell").classList.remove("hidden");
+          await loadAllCollections();
+        } else {
+          state.adminUser = null;
+          $("adminShell").classList.add("hidden");
+          $("authGate").classList.remove("hidden");
+          $("unauthorizedBox").classList.remove("hidden");
+          toast("Unauthorized account. Admin custom claim required.", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        toast("Failed to verify administrator privileges.", "error");
+      }
+    });
+
+    $("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("adminLoginBtn").disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPassword").value);
+      } catch (err) {
+        toast(err.message || "Sign in failed.", "error");
+      } finally {
+        $("adminLoginBtn").disabled = false;
+      }
+    });
+
+    $("adminGoogleBtn").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        toast(err.message || "Google sign in failed.", "error");
+      }
+    });
+
+    const doSignOut = async () => {
+      await signOut(auth);
+      toast("Signed out.");
+    };
+    $("adminLogoutBtn").addEventListener("click", doSignOut);
+    $("unauthSignOutBtn").addEventListener("click", doSignOut);
+
+    // ---------------- DATA LOADING ----------------
+    async function loadAllCollections() {
+      $("mainArea").innerHTML = `<div class="panel">Loading Firestore collections...</div>`;
+      const names = Object.keys(state.data);
+      try {
+        const snaps = await Promise.all(names.map((n) => getDocs(query(collection(db, n), limit(250)))));
+        names.forEach((n, i) => {
+          state.data[n] = snaps[i].docs.map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => tsToMillis(b.createdAt || b.appliedAt || b.submittedAt) - tsToMillis(a.createdAt || a.appliedAt || a.submittedAt));
+        });
+        renderSection();
+      } catch (err) {
+        console.error(err);
+        $("mainArea").innerHTML = `<div class="panel" style="color:var(--danger);">Failed to read Firestore: ${esc(err.message)}. Verify <code>firestore.rules</code> is deployed and your account has the <code>admin: true</code> custom claim.</div>`;
+      }
+    }
+
+    $("refreshAllBtn").addEventListener("click", loadAllCollections);
+    $("sidebarToggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+
+    document.querySelectorAll(".side-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.section = btn.dataset.section;
+        state.filters = { q: "", status: "all", country: "all" };
+        document.querySelectorAll(".side-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        $("sidebar").classList.remove("open");
+        renderSection();
+      });
+    });
+
+    // ---------------- SECTION ROUTER ----------------
+    function renderSection() {
+      const sec = state.section;
+      if (sec === "overview") {
+        $("sectionHeading").textContent = "Dashboard Overview";
+        return renderOverview();
+      }
+      if (sec === "members") {
+        $("sectionHeading").textContent = "Membership Management";
+        return renderMembers();
+      }
+      if (sec === "applications") {
+        $("sectionHeading").textContent = "Event Applications";
+        return renderApplications();
+      }
+      if (SCHEMAS[sec]) {
+        $("sectionHeading").textContent = SCHEMAS[sec].label;
+        return renderCmsSection(sec);
+      }
+    }
+
+    // ---------------- OVERVIEW ----------------
+    function renderOverview() {
+      const d = state.data;
+      const approvedMembers = d.members.filter((m) => m.applicationStatus === "approved").length;
+      const pendingMembers = d.members.filter((m) => m.applicationStatus === "pending").length;
+      const stats = [
+        ["Registered Users", d.users.length],
+        ["Approved Members", approvedMembers],
+        ["Pending Memberships", pendingMembers],
+        ["Research Papers", d.research.length],
+        ["Interviews", d.interviews.length],
+        ["Podcasts", d.podcasts.length],
+        ["Articles", d.articles.length],
+        ["Events", d.events.length],
+        ["Event Applications", d.applications.length]
+      ];
+
+      const pendingMemRows = d.members.filter((m) => m.applicationStatus === "pending").slice(0, 5);
+      const pendingAppRows = d.applications.filter((a) => (a.status || "pending") === "pending").slice(0, 5);
+
+      $("mainArea").innerHTML = `
+        <div class="stats-grid">
+          ${stats.map(([l, v]) => `<div class="stat-card"><div class="stat-label">${esc(l)}</div><div class="stat-value">${esc(v)}</div></div>`).join("")}
+        </div>
+        <div class="form-grid">
+          <div class="panel">
+            <h3>Pending Membership Applications (${pendingMembers})</h3>
+            ${pendingMemRows.length ? pendingMemRows.map((m) => {
+              const u = d.users.find((x) => x.uid === m.uid || x.id === m.id) || {};
+              return `<div style="display:flex; justify-content:space-between; align-items:center; padding:0.55rem 0; border-bottom:1px solid var(--border); gap:0.5rem;">
+                <div><strong>${esc(u.fullName || u.email || m.uid)}</strong><div class="helper">${esc(u.country || "No country")} &middot; ${esc(formatDate(m.appliedAt))}</div></div>
+                <button class="btn btn-outline btn-sm" data-goto="members">Review</button>
+              </div>`;
+            }).join("") : `<p class="helper">No pending membership applications.</p>`}
+          </div>
+          <div class="panel">
+            <h3>Pending Event Applications (${d.applications.filter((a) => (a.status || "pending") === "pending").length})</h3>
+            ${pendingAppRows.length ? pendingAppRows.map((a) => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.55rem 0; border-bottom:1px solid var(--border); gap:0.5rem;">
+                <div><strong>${esc(a.applicantName || a.applicantEmail)}</strong><div class="helper">${esc(a.eventName || a.eventId)}</div></div>
+                <button class="btn btn-outline btn-sm" data-goto="applications">Review</button>
+              </div>`).join("") : `<p class="helper">No pending event applications.</p>`}
+          </div>
+        </div>`;
+
+      $("mainArea").querySelectorAll("[data-goto]").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelector(`.side-btn[data-section="${b.dataset.goto}"]`)?.click();
+        });
+      });
+    }
+
+    // ---------------- CMS SECTION (CRUD + PUBLISH + FEATURE + PREVIEW) ----------------
+    function renderCmsSection(colName) {
+      const schema = SCHEMAS[colName];
+      const q = state.filters.q.toLowerCase();
+      const status = state.filters.status;
+
+      const items = state.data[colName].filter((item) => {
+        if (schema.hasPublish && status === "published" && !item.published) return false;
+        if (schema.hasPublish && status === "draft" && item.published) return false;
+        if (!q) return true;
+        return JSON.stringify(item).toLowerCase().includes(q);
+      });
+
+      $("mainArea").innerHTML = `
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input id="cmsSearch" class="input" style="max-width:280px;" placeholder="Search ${esc(schema.label.toLowerCase())}..." value="${esc(state.filters.q)}" />
+              ${schema.hasPublish ? `
+                <select id="cmsStatusFilter" class="select" style="max-width:170px;">
+                  <option value="all" ${status === "all" ? "selected" : ""}>All Status</option>
+                  <option value="published" ${status === "published" ? "selected" : ""}>Published</option>
+                  <option value="draft" ${status === "draft" ? "selected" : ""}>Draft</option>
+                </select>` : ""}
+            </div>
+            <button class="btn btn-primary" id="cmsAddBtn">+ Add ${esc(schema.singular)}</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title / Name</th>
+                  ${colName !== "categories" ? "<th>Category</th>" : ""}
+                  ${schema.hasPublish ? "<th>Status</th>" : ""}
+                  <th>Updated</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.length ? items.map((item) => `
+                  <tr>
+                    <td>
+                      <strong>${esc(item[schema.titleField] || "(Untitled)")}</strong>
+                      ${item.author ? `<div class="helper">By ${esc(item.author)}</div>` : ""}
+                      ${item.guestName ? `<div class="helper">Guest: ${esc(item.guestName)}</div>` : ""}
+                      ${item.episodeNumber ? `<div class="helper">Episode #${esc(item.episodeNumber)}</div>` : ""}
+                      ${colName === "categories" && item.description ? `<div class="helper">${esc(item.description)}</div>` : ""}
+                    </td>
+                    ${colName !== "categories" ? `<td>${esc(item.category || "—")}</td>` : ""}
+                    ${schema.hasPublish ? `<td>
+                      <span class="badge ${item.published ? "badge-published" : "badge-draft"}">${item.published ? "Published" : "Draft"}</span>
+                      ${item.featured ? `<span class="badge" style="margin-left:0.25rem;">Featured</span>` : ""}
+                    </td>` : ""}
+                    <td>${esc(formatDate(item.updatedAt || item.createdAt))}</td>
+                    <td class="actions-cell">
+                      <button class="btn btn-outline btn-sm" data-edit="${esc(item.id)}">Edit</button>
+                      <button class="btn btn-outline btn-sm" data-preview="${esc(item.id)}">Preview</button>
+                      ${schema.hasPublish ? `<button class="btn btn-outline btn-sm" data-toggle-pub="${esc(item.id)}">${item.published ? "Unpublish" : "Publish"}</button>` : ""}
+                      ${schema.hasFeatured ? `<button class="btn btn-outline btn-sm" data-toggle-feat="${esc(item.id)}">${item.featured ? "Unfeature" : "Feature"}</button>` : ""}
+                      <button class="btn btn-danger btn-sm" data-del="${esc(item.id)}">Delete</button>
+                    </td>
+                  </tr>`).join("") : `<tr><td colspan="5" class="helper" style="text-align:center; padding:1.5rem;">No records found.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      $("cmsSearch").addEventListener("input", (e) => { state.filters.q = e.target.value; renderCmsSection(colName); });
+      if ($("cmsStatusFilter")) $("cmsStatusFilter").addEventListener("change", (e) => { state.filters.status = e.target.value; renderCmsSection(colName); });
+      $("cmsAddBtn").addEventListener("click", () => openCmsFormModal(colName, null));
+
+      $("mainArea").querySelectorAll("[data-edit]").forEach((b) => {
+        b.addEventListener("click", () => openCmsFormModal(colName, state.data[colName].find((x) => x.id === b.dataset.edit)));
+      });
+      $("mainArea").querySelectorAll("[data-preview]").forEach((b) => {
+        b.addEventListener("click", () => openPreviewModal(colName, state.data[colName].find((x) => x.id === b.dataset.preview)));
+      });
+      $("mainArea").querySelectorAll("[data-toggle-pub]").forEach((b) => {
+        b.addEventListener("click", () => quickPatchItem(colName, b.dataset.togglePub, "published"));
+      });
+      $("mainArea").querySelectorAll("[data-toggle-feat]").forEach((b) => {
+        b.addEventListener("click", () => quickPatchItem(colName, b.dataset.toggleFeat, "featured"));
+      });
+      $("mainArea").querySelectorAll("[data-del]").forEach((b) => {
+        b.addEventListener("click", () => confirmDeleteItem(colName, b.dataset.del));
+      });
+    }
+
+    function openCmsFormModal(colName, existing) {
+      const schema = SCHEMAS[colName];
+      const catNames = state.data.categories.map((c) => c.name).filter(Boolean);
+      const formHtml = schema.fields.map((f) => {
+        const val = existing ? (existing[f.name] ?? "") : (f.name === "registrationOpen" ? true : "");
+        if (f.type === "checkbox") {
+          return `<div class="form-group"><label style="display:flex; gap:0.5rem; align-items:center; cursor:pointer;">
+            <input type="checkbox" name="${esc(f.name)}" ${val ? "checked" : ""} /> <span>${esc(f.label)}</span></label></div>`;
+        }
+        if (f.type === "textarea") {
+          return `<div class="form-group"><label>${esc(f.label)}${f.required ? " *" : ""}</label>
+            <textarea class="textarea" name="${esc(f.name)}" rows="${f.rows || 4}" ${f.required ? "required" : ""}>${esc(val)}</textarea></div>`;
+        }
+        if (f.type === "category") {
+          return `<div class="form-group"><label>${esc(f.label)}${f.required ? " *" : ""}</label>
+            <input class="input" list="catDatalist" name="${esc(f.name)}" value="${esc(val)}" ${f.required ? "required" : ""} placeholder="Select or type a category" />
+            <datalist id="catDatalist">${catNames.map((c) => `<option value="${esc(c)}"></option>`).join("")}</datalist></div>`;
+        }
+        return `<div class="form-group"><label>${esc(f.label)}${f.required ? " *" : ""}</label>
+          <input class="input" type="${esc(f.type === "url" ? "url" : f.type)}" name="${esc(f.name)}" value="${esc(val)}" ${f.required ? "required" : ""} ${f.type === "url" ? 'placeholder="https://..."' : ""} /></div>`;
+      }).join("");
+
+      openModal(
+        `${existing ? "Edit" : "New"} ${schema.singular}`,
+        `<form id="cmsItemForm">${formHtml}
+          <div style="display:flex; gap:0.5rem; justify-content:flex-end; margin-top:1rem;">
+            <button type="button" class="btn btn-outline" id="cancelCmsForm">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveCmsForm">${existing ? "Save Changes" : "Create"}</button>
+          </div>
+        </form>`
+      );
+
+      $("cancelCmsForm").addEventListener("click", closeModal);
+      $("cmsItemForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = {};
+
+        for (const f of schema.fields) {
+          if (f.type === "checkbox") {
+            payload[f.name] = Boolean(e.target.elements[f.name].checked);
+          } else if (f.type === "number") {
+            payload[f.name] = Number(fd.get(f.name)) || 0;
+          } else {
+            const v = String(fd.get(f.name) || "").trim();
+            if (f.type === "url" && v && !validateHttpsUrl(v)) {
+              return toast(`${f.label} must be a valid https:// URL.`, "error");
+            }
+            payload[f.name] = v;
+          }
+        }
+
+        payload.updatedAt = serverTimestamp();
+        payload.updatedBy = state.adminUser.uid;
+        if (!existing) {
+          payload.createdAt = serverTimestamp();
+          payload.createdBy = state.adminUser.uid;
+        }
+
+        $("saveCmsForm").disabled = true;
+        try {
+          if (existing) {
+            await updateDoc(doc(db, colName, existing.id), payload);
+            toast(`${schema.singular} updated.`, "success");
+          } else {
+            await addDoc(collection(db, colName), payload);
+            toast(`${schema.singular} created.`, "success");
+          }
+          closeModal();
+          await loadAllCollections();
+        } catch (err) {
+          console.error(err);
+          toast("Save failed: " + err.message, "error");
+        } finally {
+          $("saveCmsForm").disabled = false;
+        }
+      });
+    }
+
+    function openPreviewModal(colName, item) {
+      if (!item) return;
+      const schema = SCHEMAS[colName];
+      const rows = schema.fields.map((f) => {
+        const v = item[f.name];
+        const display = f.type === "url" && validateHttpsUrl(v)
+          ? `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>`
+          : esc(typeof v === "boolean" ? (v ? "Yes" : "No") : (v || "—"));
+        return `<div style="margin-bottom:0.65rem;"><strong>${esc(f.label)}:</strong><div style="white-space:pre-wrap; color:var(--text-muted);">${display}</div></div>`;
+      }).join("");
+      openModal(`Preview: ${item[schema.titleField] || ""}`, rows);
+    }
+
+    async function quickPatchItem(colName, id, field) {
+      const item = state.data[colName].find((x) => x.id === id);
+      if (!item) return;
+      try {
+        await updateDoc(doc(db, colName, id), {
+          [field]: !item[field],
+          updatedAt: serverTimestamp(),
+          updatedBy: state.adminUser.uid
+        });
+        toast(`Updated ${field} status.`, "success");
+        await loadAllCollections();
+      } catch (err) {
+        toast("Update failed: " + err.message, "error");
+      }
+    }
+
+    function confirmDeleteItem(colName, id) {
+      const schema = SCHEMAS[colName];
+      const item = state.data[colName].find((x) => x.id === id);
+      openModal(
+        `Delete ${schema.singular}?`,
+        `<p>Are you sure you want to permanently delete <strong>${esc(item?.[schema.titleField] || id)}</strong>? This action cannot be undone.</p>
+         <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+           <button class="btn btn-outline" id="cancelDelBtn">Cancel</button>
+           <button class="btn btn-danger" id="confirmDelBtn">Permanently Delete</button>
+         </div>`
+      );
+      $("cancelDelBtn").addEventListener("click", closeModal);
+      $("confirmDelBtn").addEventListener("click", async () => {
+        $("confirmDelBtn").disabled = true;
+        try {
+          await deleteDoc(doc(db, colName, id));
+          closeModal();
+          toast("Deleted successfully.", "success");
+          await loadAllCollections();
+        } catch (err) {
+          toast("Delete failed: " + err.message, "error");
+          $("confirmDelBtn").disabled = false;
+        }
+      });
+    }
+
+    // ---------------- MEMBERSHIP MANAGEMENT ----------------
+    function renderMembers() {
+      const merged = state.data.members.map((m) => {
+        const u = state.data.users.find((x) => x.uid === m.uid || x.id === m.id) || {};
+        return { ...u, ...m, id: m.id };
+      });
+      const countries = [...new Set(merged.map((m) => m.country).filter(Boolean))].sort();
+      const q = state.filters.q.toLowerCase();
+      const st = state.filters.status;
+      const ctry = state.filters.country;
+
+      const filtered = merged.filter((m) => {
+        if (st !== "all" && (m.applicationStatus || "pending") !== st) return false;
+        if (ctry !== "all" && m.country !== ctry) return false;
+        if (!q) return true;
+        return `${m.fullName} ${m.email} ${m.country} ${m.interests}`.toLowerCase().includes(q);
+      });
+
+      $("mainArea").innerHTML = `
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input id="memSearch" class="input" style="max-width:250px;" placeholder="Search member name, email..." value="${esc(state.filters.q)}" />
+              <select id="memStatusFilter" class="select" style="max-width:160px;">
+                <option value="all" ${st === "all" ? "selected" : ""}>All Status</option>
+                <option value="pending" ${st === "pending" ? "selected" : ""}>Pending</option>
+                <option value="approved" ${st === "approved" ? "selected" : ""}>Approved</option>
+                <option value="rejected" ${st === "rejected" ? "selected" : ""}>Rejected</option>
+              </select>
+              <select id="memCountryFilter" class="select" style="max-width:170px;">
+                <option value="all">All Countries</option>
+                ${countries.map((c) => `<option value="${esc(c)}" ${ctry === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Student</th><th>Country &amp; Level</th><th>Consent</th><th>Status</th><th>Applied</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                ${filtered.length ? filtered.map((m) => `
+                  <tr>
+                    <td><strong>${esc(m.fullName || "Unnamed")}</strong><div class="helper">${esc(m.email || m.uid)}</div></td>
+                    <td>${esc(m.country || "—")}<div class="helper">${esc(m.educationLevel || "")} ${m.ageRange ? `(${esc(m.ageRange)})` : ""}</div></td>
+                    <td><span class="badge">${esc(m.consentStatus || "—")}</span></td>
+                    <td><span class="badge badge-${esc(m.applicationStatus || "pending")}">${esc((m.applicationStatus || "pending").toUpperCase())}</span></td>
+                    <td>${esc(formatDate(m.appliedAt))}</td>
+                    <td class="actions-cell">
+                      <button class="btn btn-outline btn-sm" data-view-mem="${esc(m.id)}">Profile</button>
+                      <button class="btn btn-success btn-sm" data-set-mem="${esc(m.id)}" data-val="approved">Approve</button>
+                      <button class="btn btn-danger btn-sm" data-set-mem="${esc(m.id)}" data-val="rejected">Reject</button>
+                      <button class="btn btn-outline btn-sm" data-set-mem="${esc(m.id)}" data-val="pending">Pending</button>
+                    </td>
+                  </tr>`).join("") : `<tr><td colspan="6" class="helper" style="text-align:center; padding:1.5rem;">No membership applications match your filters.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      $("memSearch").addEventListener("input", (e) => { state.filters.q = e.target.value; renderMembers(); });
+      $("memStatusFilter").addEventListener("change", (e) => { state.filters.status = e.target.value; renderMembers(); });
+      $("memCountryFilter").addEventListener("change", (e) => { state.filters.country = e.target.value; renderMembers(); });
+
+      $("mainArea").querySelectorAll("[data-view-mem]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const m = merged.find((x) => x.id === b.dataset.viewMem);
+          if (!m) return;
+          openModal(
+            `Student Profile: ${m.fullName || m.email || m.uid}`,
+            `<p><strong>Email:</strong> ${esc(m.email || "—")}<br />
+             <strong>Country:</strong> ${esc(m.country || "—")}<br />
+             <strong>Age Range:</strong> ${esc(m.ageRange || "—")}<br />
+             <strong>Education:</strong> ${esc(m.educationLevel || "—")}<br />
+             <strong>Interests:</strong> ${esc(m.interests || "—")}<br />
+             <strong>Consent Status:</strong> ${esc(m.consentStatus || "—")}<br />
+             ${m.guardianName ? `<strong>Guardian:</strong> ${esc(m.guardianName)} (${esc(m.guardianEmail || "")})<br />` : ""}
+             <strong>Status:</strong> ${esc(m.applicationStatus || "pending")}</p>
+             <p><strong>Introduction:</strong><br />${esc(m.introduction || "—")}</p>`
+          );
+        });
+      });
+
+      $("mainArea").querySelectorAll("[data-set-mem]").forEach((b) => {
+        b.addEventListener("click", async () => {
+          try {
+            await updateDoc(doc(db, "members", b.dataset.setMem), {
+              applicationStatus: b.dataset.val,
+              reviewedAt: serverTimestamp(),
+              reviewedBy: state.adminUser.uid
+            });
+            toast(`Membership set to ${b.dataset.val}.`, "success");
+            await loadAllCollections();
+          } catch (err) {
+            toast("Update failed: " + err.message, "error");
+          }
+        });
+      });
+    }
+
+    // ---------------- EVENT APPLICATIONS MANAGEMENT ----------------
+    function csvCell(val) {
+      let s = String(val ?? "");
+      if (/^[=+\-@]/.test(s)) s = "'" + s; // Prevent CSV formula injection
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function renderApplications() {
+      const q = state.filters.q.toLowerCase();
+      const st = state.filters.status;
+      const filtered = state.data.applications.filter((a) => {
+        if (st !== "all" && (a.status || "pending") !== st) return false;
+        if (!q) return true;
+        return `${a.applicantName} ${a.applicantEmail} ${a.eventName}`.toLowerCase().includes(q);
+      });
+
+      $("mainArea").innerHTML = `
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input id="appSearch" class="input" style="max-width:260px;" placeholder="Search applicant or event..." value="${esc(state.filters.q)}" />
+              <select id="appStatusFilter" class="select" style="max-width:160px;">
+                <option value="all" ${st === "all" ? "selected" : ""}>All Status</option>
+                <option value="pending" ${st === "pending" ? "selected" : ""}>Pending</option>
+                <option value="approved" ${st === "approved" ? "selected" : ""}>Approved</option>
+                <option value="rejected" ${st === "rejected" ? "selected" : ""}>Rejected</option>
+              </select>
+            </div>
+            <button class="btn btn-outline" id="exportCsvBtn">Export CSV</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Applicant</th><th>Event</th><th>Status</th><th>Submitted</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                ${filtered.length ? filtered.map((a) => `
+                  <tr>
+                    <td><strong>${esc(a.applicantName || "—")}</strong><div class="helper">${esc(a.applicantEmail || "")}</div></td>
+                    <td>${esc(a.eventName || a.eventId)}</td>
+                    <td><span class="badge badge-${esc(a.status || "pending")}">${esc((a.status || "pending").toUpperCase())}</span></td>
+                    <td>${esc(formatDate(a.submittedAt))}</td>
+                    <td class="actions-cell">
+                      <button class="btn btn-outline btn-sm" data-view-app="${esc(a.id)}">Details</button>
+                      <button class="btn btn-success btn-sm" data-set-app="${esc(a.id)}" data-val="approved">Approve</button>
+                      <button class="btn btn-danger btn-sm" data-set-app="${esc(a.id)}" data-val="rejected">Reject</button>
+                    </td>
+                  </tr>`).join("") : `<tr><td colspan="5" class="helper" style="text-align:center; padding:1.5rem;">No event applications found.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      $("appSearch").addEventListener("input", (e) => { state.filters.q = e.target.value; renderApplications(); });
+      $("appStatusFilter").addEventListener("change", (e) => { state.filters.status = e.target.value; renderApplications(); });
+
+      $("exportCsvBtn").addEventListener("click", () => {
+        const header = ["Applicant Name", "Email", "Event", "Status", "Affiliation", "Statement", "Submitted"].map(csvCell).join(",");
+        const rows = filtered.map((a) => [
+          a.applicantName, a.applicantEmail, a.eventName || a.eventId, a.status || "pending",
+          a.applicationData?.affiliation || "", a.applicationData?.statement || "", formatDate(a.submittedAt)
+        ].map(csvCell).join(","));
+        const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `tsc-event-applications-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+
+      $("mainArea").querySelectorAll("[data-view-app]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const a = filtered.find((x) => x.id === b.dataset.viewApp);
+          if (!a) return;
+          openModal(
+            `Application: ${a.applicantName || a.applicantEmail}`,
+            `<p><strong>Event:</strong> ${esc(a.eventName || a.eventId)}<br />
+             <strong>Email:</strong> ${esc(a.applicantEmail || "—")}<br />
+             <strong>Affiliation:</strong> ${esc(a.applicationData?.affiliation || "—")}<br />
+             <strong>Status:</strong> ${esc(a.status || "pending")}</p>
+             <p><strong>Statement:</strong><br />${esc(a.applicationData?.statement || "—")}</p>`
+          );
+        });
+      });
+
+      $("mainArea").querySelectorAll("[data-set-app]").forEach((b) => {
+        b.addEventListener("click", async () => {
+          try {
+            await updateDoc(doc(db, "applications", b.dataset.setApp), {
+              status: b.dataset.val,
+              reviewedAt: serverTimestamp(),
+              reviewedBy: state.adminUser.uid
+            });
+            toast(`Application marked ${b.dataset.val}.`, "success");
+            await loadAllCollections();
+          } catch (err) {
+            toast("Update failed: " + err.message, "error");
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>
