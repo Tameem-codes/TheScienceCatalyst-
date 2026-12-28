@@ -1,1182 +1,1663 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TSC Administration — TheScienceCatalyst</title>
+  <title>Admin Dashboard — TheScienceCatalyst</title>
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0B1B34" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --navy: #0b1c33;
-      --navy-soft: #13294b;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --warn: #a16207;
-      --warn-bg: #fef9c3;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --radius: 10px;
-      --serif: "Newsreader", Georgia, serif;
-      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    [data-theme="dark"] {
-      --navy: #071120;
-      --navy-soft: #10213b;
-      --accent: #60a5fa;
-      --accent-hover: #3b82f6;
-      --bg: #0b1320;
-      --surface: #111c2e;
-      --surface-alt: #18263d;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border: #23334d;
-      --success: #4ade80;
-      --success-bg: rgba(21, 128, 61, 0.2);
-      --warn: #facc15;
-      --warn-bg: rgba(161, 98, 7, 0.22);
-      --danger: #f87171;
-      --danger-bg: rgba(185, 28, 28, 0.22);
+      --bg: #FAF8F4;
+      --surface: #FFFFFF;
+      --surface-soft: #F4F1EA;
+      --tint: #EEF4FC;
+      --navy-950: #061022;
+      --navy-900: #0B1B34;
+      --navy-800: #132C52;
+      --blue: #1D5BB8;
+      --blue-hover: #174A98;
+      --blue-ring: rgba(29, 91, 184, 0.16);
+      --gold: #B08D4E;
+      --ink: #0B1B34;
+      --ink-2: #475569;
+      --muted: #6E7E94;
+      --line: rgba(11, 27, 52, 0.09);
+      --line-2: rgba(11, 27, 52, 0.18);
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --ok: #166534;
+      --ok-bg: #DCFCE7;
+      --warn: #92400E;
+      --warn-bg: #FEF3C7;
+      --sh-xs: 0 1px 3px rgba(7, 19, 38, 0.05);
+      --sh-sm: 0 6px 20px rgba(7, 19, 38, 0.06);
+      --sh-md: 0 14px 36px rgba(7, 19, 38, 0.10);
+      --sh-lg: 0 24px 60px rgba(7, 19, 38, 0.18);
+      --r-sm: 10px;
+      --r-md: 16px;
+      --r-lg: 22px;
+      --pill: 999px;
+      --sidebar-w: 264px;
+      --topbar-h: 66px;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --serif: 'Newsreader', Georgia, serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
-      margin: 0;
       font-family: var(--sans);
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    h1, h2, h3 { font-family: var(--serif); margin: 0 0 0.5rem; }
-    button, input, select, textarea { font-family: inherit; font-size: 0.92rem; }
-    .hidden { display: none !important; }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
 
-    /* Auth Gate */
-    .gate-wrap {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 1.5rem;
-      background: var(--navy);
-    }
-    .gate-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 2rem;
-      width: 100%;
-      max-width: 440px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-
-    /* Admin Shell */
-    .shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
-    .sidebar {
-      background: var(--navy);
-      color: #fff;
-      padding: 1.25rem 0.9rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-    .sidebar-brand {
-      font-family: var(--serif);
-      font-size: 1.15rem;
-      font-weight: 700;
-      padding: 0.4rem 0.65rem 1rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 0.65rem;
-    }
-    .sidebar-brand span { display: block; font-family: var(--sans); font-size: 0.72rem; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.1em; }
-    .side-btn {
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.82);
-      text-align: left;
-      padding: 0.62rem 0.75rem;
-      border-radius: 7px;
-      cursor: pointer;
-      font-weight: 500;
-      font-size: 0.9rem;
-    }
-    .side-btn:hover, .side-btn.active { background: rgba(255, 255, 255, 0.15); color: #fff; }
-    .side-sep { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.45); padding: 0.8rem 0.75rem 0.25rem; }
-    .side-footer { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.82rem; color: rgba(255, 255, 255, 0.72); }
-
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.85rem 1.4rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-    .main-col { display: flex; flex-direction: column; min-width: 0; }
-    .content-area { padding: 1.5rem; max-width: 1280px; width: 100%; }
-    .mobile-menu-btn { display: none; }
-
-    @media (max-width: 900px) {
-      .shell { grid-template-columns: 1fr; }
-      .mobile-menu-btn { display: inline-flex; }
-      .sidebar {
-        position: fixed;
-        inset: 0 auto 0 0;
-        width: 260px;
-        z-index: 120;
-        transform: translateX(-100%);
-        transition: transform 0.2s ease;
-      }
-      .sidebar.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); }
-    }
-
-    /* UI Controls */
+    /* Buttons */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem;
-      padding: 0.52rem 0.95rem;
-      border-radius: 7px;
-      border: 1px solid transparent;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: var(--r-sm); font-size: 0.875rem; font-weight: 600;
+      min-height: 40px; white-space: nowrap; transition: all 0.2s var(--ease);
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
-    .btn-outline:hover { background: var(--surface-alt); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 0.34rem 0.65rem; font-size: 0.78rem; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn--primary { background: linear-gradient(135deg, var(--navy-900), var(--navy-800)); color: #FFF; box-shadow: 0 6px 18px rgba(11,27,52,.18); }
+    .btn--primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--navy-800), var(--blue)); transform: translateY(-1px); }
+    .btn--accent { background: var(--blue); color: #FFF; }
+    .btn--accent:hover:not(:disabled) { background: var(--blue-hover); transform: translateY(-1px); }
+    .btn--secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); }
+    .btn--secondary:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+    .btn--danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #FECACA; }
+    .btn--danger:hover:not(:disabled) { background: var(--danger); color: #FFF; border-color: var(--danger); }
+    .btn--ghost { color: var(--ink-2); padding: 8px 12px; }
+    .btn--ghost:hover { background: rgba(11,27,52,.06); color: var(--ink); }
+    .btn--sm { padding: 7px 12px; font-size: 0.8rem; min-height: 34px; border-radius: 8px; }
 
-    .input, .select, .textarea {
-      width: 100%;
-      padding: 0.55rem 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      background: var(--surface);
-      color: var(--text);
-    }
-    .form-group { margin-bottom: 0.9rem; }
-    .form-group label { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 0.3rem; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
-    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
-
-    /* Stats & Tables */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.15rem;
-    }
-    .stat-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .stat-value { font-family: var(--serif); font-size: 1.9rem; font-weight: 700; margin-top: 0.25rem; }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.15rem;
-      margin-bottom: 1.25rem;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1rem;
-    }
-    .toolbar-left { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; flex: 1; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 0.7rem 0.65rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); background: var(--surface-alt); }
-    .actions-cell { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-
+    /* Badges & Alerts */
     .badge {
-      display: inline-block;
-      padding: 0.16rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 600;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
+      border-radius: var(--pill); font-family: var(--mono); font-size: 0.68rem;
+      font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em;
     }
-    .badge-approved, .badge-published { background: var(--success-bg); color: var(--success); border-color: transparent; }
-    .badge-pending, .badge-draft { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
-    .badge-rejected { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+    .badge--ok { background: var(--ok-bg); color: var(--ok); }
+    .badge--draft { background: #F1F5F9; color: #475569; }
+    .badge--blue { background: var(--tint); color: var(--blue); }
+    .badge--gold { background: var(--warn-bg); color: var(--warn); }
+    .badge--danger { background: var(--danger-bg); color: var(--danger); }
 
-    /* Modal & Toast */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 17, 32, 0.7);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 300;
+    .alert {
+      padding: 12px 14px; border-radius: var(--r-sm); font-size: 0.85rem;
+      display: none; line-height: 1.5;
     }
-    .modal-backdrop.open { display: flex; }
+    .alert.is-visible { display: block; }
+    .alert--error { background: var(--danger-bg); border: 1px solid #FECACA; color: #991B1B; }
+    .alert--ok { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+    .alert--info { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; }
+
+    /* Auth Gate Screen */
+    .auth-screen {
+      min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      background:
+        radial-gradient(55% 60% at 85% 15%, rgba(29,91,184,.12), transparent 65%),
+        radial-gradient(50% 55% at 10% 88%, rgba(176,141,78,.10), transparent 65%),
+        var(--bg);
+    }
+    .auth-card {
+      width: 100%; max-width: 430px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: var(--r-lg);
+      box-shadow: var(--sh-lg); padding: clamp(28px, 5vw, 40px);
+      display: grid; gap: 20px;
+    }
+    .auth-brand { display: flex; align-items: center; gap: 12px; }
+    .brand-emblem {
+      width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--navy-900), var(--blue)); color: #FFF;
+      display: grid; place-items: center; overflow: hidden; box-shadow: 0 6px 16px rgba(11,27,52,.18);
+    }
+    .brand-emblem img { width: 100%; height: 100%; object-fit: contain; background: #FFF; padding: 3px; }
+    .auth-brand h1 { font-family: var(--serif); font-size: 1.45rem; font-weight: 600; line-height: 1.1; }
+    .auth-brand span { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+    .auth-sub { font-size: 0.89rem; color: var(--ink-2); }
+    .auth-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--line); }
+    .auth-foot a { color: var(--blue); font-weight: 600; }
+
+    /* App Shell */
+    .app-shell { display: none; min-height: 100vh; }
+    .app-shell.is-active { display: flex; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w);
+      background: var(--navy-950); color: #E2EAF6;
+      display: flex; flex-direction: column; z-index: 900;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      transition: transform 0.28s var(--ease);
+    }
+    .sidebar__head {
+      padding: 20px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar__brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .sidebar__title { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; color: #FFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar__tag { display: block; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: #8CA2C4; }
+    .sidebar__close { display: none; width: 34px; height: 34px; border-radius: 8px; color: #CBD5E1; background: rgba(255,255,255,0.08); place-items: center; }
+
+    .sidebar__nav { flex: 1; overflow-y: auto; padding: 14px 12px; display: grid; gap: 3px; align-content: start; }
+    .nav-group-label {
+      font-family: var(--mono); font-size: 0.63rem; text-transform: uppercase; letter-spacing: 0.14em;
+      color: #6E85A8; padding: 14px 12px 6px;
+    }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.87rem; font-weight: 500; color: #C2D1E5;
+      transition: background-color 0.18s ease, color 0.18s ease; text-align: left;
+    }
+    .nav-item__left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-item svg { width: 17px; height: 17px; opacity: 0.78; flex-shrink: 0; }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: #FFF; }
+    .nav-item.is-active { background: linear-gradient(135deg, rgba(29,91,184,0.34), rgba(29,91,184,0.18)); color: #FFF; box-shadow: inset 0 0 0 1px rgba(155,192,245,0.22); }
+    .nav-item.is-active svg { opacity: 1; color: #9BC0F5; }
+    .nav-count {
+      font-family: var(--mono); font-size: 0.68rem; padding: 2px 7px; border-radius: var(--pill);
+      background: rgba(255,255,255,0.09); color: #B9CBE4;
+    }
+
+    .sidebar__foot {
+      padding: 14px 14px 18px; border-top: 1px solid rgba(255,255,255,0.08);
+      display: grid; gap: 10px;
+    }
+    .admin-pill {
+      display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+    }
+    .admin-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px rgba(52,211,153,0.2); flex-shrink: 0; }
+    .admin-pill__email { font-size: 0.76rem; color: #D4E0F1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(6,16,34,0.55); backdrop-filter: blur(3px); z-index: 880; }
+    .sidebar-backdrop.is-open { display: block; }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1; margin-left: var(--sidebar-w); min-width: 0;
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 800; height: var(--topbar-h);
+      background: rgba(250,248,244,0.88); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line); padding: 0 clamp(16px, 3vw, 32px);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar__left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .menu-btn {
+      display: none; width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface); place-items: center;
+    }
+    .topbar__title { font-family: var(--serif); font-size: 1.42rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar__actions { display: flex; align-items: center; gap: 10px; }
+
+    .content { padding: clamp(20px, 3vw, 34px); max-width: 1280px; width: 100%; margin-inline: auto; }
+    .view { display: none; animation: fadeIn 0.24s var(--ease); }
+    .view.is-active { display: grid; gap: 24px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Grids */
+    .panel {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--r-md); box-shadow: var(--sh-sm); padding: clamp(18px, 2.5vw, 26px);
+    }
+    .panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+    .panel__title { font-family: var(--serif); font-size: 1.32rem; font-weight: 500; }
+    .panel__sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 20px; box-shadow: var(--sh-xs); display: flex; flex-direction: column; gap: 10px;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s ease, border-color 0.2s ease; cursor: pointer;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--sh-sm); border-color: rgba(29,91,184,0.28); }
+    .stat-card__top { display: flex; align-items: center; justify-content: space-between; }
+    .stat-card__label { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .stat-card__icon { width: 34px; height: 34px; border-radius: 10px; background: var(--tint); color: var(--blue); display: grid; place-items: center; }
+    .stat-card__val { font-family: var(--serif); font-size: 2.25rem; font-weight: 600; line-height: 1; color: var(--navy-900); }
+    .stat-card__meta { font-size: 0.78rem; color: var(--ink-2); }
+
+    /* Toolbar */
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .search-wrap { position: relative; flex: 1 1 240px; max-width: 360px; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+    .search-wrap input {
+      width: 100%; padding: 9px 14px 9px 38px; border-radius: var(--r-sm);
+      border: 1px solid var(--line-2); background: var(--surface); font-size: 0.87rem; min-height: 40px;
+    }
+    .search-wrap input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-ring); }
+
+    /* Entity Cards List */
+    .items-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .item-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--sh-xs);
+    }
+    .item-card__head { display: flex; align-items: flex-start; gap: 14px; }
+    .item-thumb {
+      width: 68px; height: 68px; border-radius: 12px; flex-shrink: 0; overflow: hidden;
+      background: linear-gradient(135deg, var(--navy-900), var(--blue)); color: #FFF;
+      display: grid; place-items: center; font-family: var(--serif); font-size: 1.3rem; font-weight: 600;
+    }
+    .item-thumb--round { border-radius: 50%; }
+    .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-family: var(--serif); font-size: 1.18rem; font-weight: 600; line-height: 1.25; color: var(--navy-900); }
+    .item-sub { font-size: 0.81rem; color: var(--blue); font-weight: 500; margin-top: 2px; }
+    .item-desc { font-size: 0.84rem; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; }
+    .item-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); margin-top: auto; }
+
+    /* Logo Studio & Settings Split */
+    .split-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 22px; align-items: start; }
+    .logo-preview-stage {
+      border-radius: var(--r-md); border: 1px dashed var(--line-2); background: var(--bg);
+      padding: 28px; display: grid; gap: 16px; place-items: center; text-align: center;
+    }
+    .logo-preview-box {
+      padding: 16px 24px; border-radius: 14px; background: #FFF; border: 1px solid var(--line);
+      box-shadow: var(--sh-sm); display: inline-flex; align-items: center; gap: 12px; min-height: 74px;
+    }
+    .logo-preview-box img { max-height: 48px; max-width: 180px; object-fit: contain; border-radius: 6px; }
+    .logo-preview-box--dark { background: var(--navy-950); color: #FFF; border-color: rgba(255,255,255,0.12); }
+
+    /* Olympiad Card Live Preview inside Modal */
+    .preview-card {
+      border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #FFF; box-shadow: var(--sh-sm);
+    }
+    .preview-card__img { height: 140px; background: linear-gradient(135deg, var(--navy-900), var(--blue)); position: relative; overflow: hidden; display: grid; place-items: center; color: rgba(255,255,255,0.7); }
+    .preview-card__img img { width: 100%; height: 100%; object-fit: cover; }
+    .preview-card__body { padding: 14px 16px; display: grid; gap: 6px; }
+
+    /* Activity List */
+    .activity-list { display: grid; gap: 10px; }
+    .activity-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line);
+      font-size: 0.85rem;
+    }
+
+    /* Forms */
+    .form-grid { display: grid; gap: 14px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .field { display: grid; gap: 5px; }
+    .field label { font-size: 0.81rem; font-weight: 600; color: var(--navy-900); }
+    .field small { font-size: 0.74rem; color: var(--muted); }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 10px 12px; border-radius: var(--r-sm);
+      border: 1px solid var(--line-2); background: var(--surface); font-size: 0.89rem;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-ring);
+    }
+    .field textarea { min-height: 92px; resize: vertical; }
+    .check-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: var(--r-sm); background: var(--bg); border: 1px solid var(--line);
+      font-size: 0.86rem; font-weight: 500; cursor: pointer;
+    }
+    .check-row input { width: 17px; height: 17px; accent-color: var(--blue); }
+
+    .img-inline-preview {
+      width: 100%; height: 120px; border-radius: 10px; border: 1px dashed var(--line-2);
+      background: var(--bg); overflow: hidden; display: grid; place-items: center;
+      color: var(--muted); font-size: 0.78rem;
+    }
+    .img-inline-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Modals & Toasts */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000; background: rgba(6,16,34,0.58);
+      backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
     .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      max-width: 720px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 1.35rem;
+      width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--sh-lg);
+      border: 1px solid var(--line);
     }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.75rem;
-      margin-bottom: 1rem;
+    .modal--sm { max-width: 440px; }
+    .modal__head {
+      position: sticky; top: 0; z-index: 2; background: rgba(255,255,255,0.96);
+      padding: 18px 22px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .toast-wrap { position: fixed; bottom: 1rem; right: 1rem; z-index: 400; display: flex; flex-direction: column; gap: 0.45rem; max-width: 340px; }
-    .toast { padding: 0.7rem 0.95rem; border-radius: 8px; background: var(--navy); color: #fff; font-size: 0.86rem; border-left: 4px solid var(--accent); box-shadow: 0 8px 20px rgba(0,0,0,0.28); }
-    .toast.success { border-left-color: #22c55e; }
-    .toast.error { border-left-color: #ef4444; }
-    .helper { font-size: 0.8rem; color: var(--text-muted); }
+    .modal__title { font-family: var(--serif); font-size: 1.38rem; font-weight: 600; }
+    .modal__close { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink-2); }
+    .modal__body { padding: 20px 22px 24px; display: grid; gap: 16px; }
+    .modal__foot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+    .empty-box {
+      grid-column: 1 / -1; text-align: center; padding: 44px 20px;
+      border-radius: var(--r-md); border: 1px dashed var(--line-2); background: var(--bg);
+      color: var(--muted); font-size: 0.9rem; display: grid; gap: 8px; justify-items: center;
+    }
+    .empty-box strong { font-family: var(--serif); font-size: 1.2rem; color: var(--navy-900); font-weight: 500; }
+
+    .toast-stack { position: fixed; right: 16px; bottom: 16px; z-index: 1200; display: grid; gap: 8px; max-width: min(92vw, 350px); }
+    .toast { padding: 12px 16px; border-radius: 12px; background: var(--navy-900); color: #FFF; font-size: 0.85rem; box-shadow: var(--sh-lg); }
+    .toast--err { background: #991B1B; }
+
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-105%); }
+      .sidebar.is-open { transform: translateX(0); }
+      .sidebar__close, .menu-btn { display: grid; }
+      .workspace { margin-left: 0; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-grid, .items-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .stats-grid, .form-row, .form-row--3 { grid-template-columns: 1fr; }
+      .topbar__title { font-size: 1.2rem; }
+      .hide-xs { display: none; }
+    }
   </style>
 </head>
 <body>
-  <!-- ADMIN AUTH GATE -->
-  <div id="authGate" class="gate-wrap">
-    <div class="gate-card">
-      <div style="font-size:0.76rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--accent); font-weight:700; margin-bottom:0.35rem;">TheScienceCatalyst</div>
-      <h2>Administrator Sign In</h2>
-      <p class="helper" style="margin-top:0; margin-bottom:1.25rem;">Access requires a Firebase Authentication account granted the server-side <code>admin: true</code> custom claim.</p>
 
-      <div id="unauthorizedBox" class="hidden" style="background:var(--danger-bg); color:var(--danger); padding:0.9rem; border-radius:8px; margin-bottom:1rem; font-size:0.86rem;">
-        <strong>Access Denied:</strong> This account does not have administrator privileges. Redirecting or sign out below.
-        <div style="margin-top:0.65rem; display:flex; gap:0.5rem;">
-          <button class="btn btn-danger btn-sm" id="unauthSignOutBtn">Sign Out</button>
-          <a class="btn btn-outline btn-sm" href="/user.html">Return to Public Site</a>
+  <!-- ======================================================================
+       1. ADMINISTRATOR AUTHENTICATION GATE (EMAIL/PASSWORD + ADMIN CLAIM)
+       ====================================================================== -->
+  <main class="auth-screen" id="auth-screen">
+    <section class="auth-card" aria-labelledby="login-heading">
+      <div class="auth-brand">
+        <div class="brand-emblem" id="login-logo-slot" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="2.6" fill="currentColor"></circle>
+            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(30 12 12)"></ellipse>
+            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-30 12 12)"></ellipse>
+          </svg>
+        </div>
+        <div>
+          <h1 id="login-heading">TheScienceCatalyst</h1>
+          <span>Administrative Console</span>
         </div>
       </div>
 
-      <button class="btn btn-outline" style="width:100%; margin-bottom:0.9rem;" id="adminGoogleBtn">Sign In with Google</button>
-      <form id="adminLoginForm">
-        <div class="form-group">
-          <label for="adminEmail">Administrator Email</label>
-          <input id="adminEmail" type="email" class="input" required autocomplete="email" />
+      <p class="auth-sub">Sign in with an authorised administrator account. Standard student accounts cannot access this dashboard.</p>
+
+      <div id="login-alert" class="alert" role="alert"></div>
+
+      <form id="admin-login-form" class="form-grid" novalidate>
+        <div class="field">
+          <label for="login-email">Administrator Email</label>
+          <input type="email" id="login-email" autocomplete="email" required placeholder="admin@thesciencecatalyst.org" />
         </div>
-        <div class="form-group">
-          <label for="adminPassword">Password</label>
-          <input id="adminPassword" type="password" class="input" required autocomplete="current-password" />
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter password" />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;" id="adminLoginBtn">Verify &amp; Enter Dashboard</button>
+        <button type="submit" class="btn btn--primary" id="login-submit-btn">Sign In to Dashboard</button>
       </form>
-      <div style="margin-top:1rem; text-align:center;">
-        <a href="/user.html" class="helper">&larr; Back to TheScienceCatalyst Public Site</a>
+
+      <div class="auth-foot">
+        <span>Secured via Firebase Custom Claims</span>
+        <a href="user.html">← Public Website</a>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- ADMIN SHELL (Rendered ONLY after verified custom claim) -->
-  <div id="adminShell" class="shell hidden">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-brand">TheScienceCatalyst <span>Admin Console</span></div>
-      <button class="side-btn active" data-section="overview">Overview</button>
-      <div class="side-sep">Content Management</div>
-      <button class="side-btn" data-section="research">Research Papers</button>
-      <button class="side-btn" data-section="interviews">Interviews</button>
-      <button class="side-btn" data-section="podcasts">Podcasts</button>
-      <button class="side-btn" data-section="articles">Scientific Articles</button>
-      <button class="side-btn" data-section="events">Events &amp; Competitions</button>
-      <button class="side-btn" data-section="categories">Categories</button>
-      <div class="side-sep">Community</div>
-      <button class="side-btn" data-section="members">Memberships</button>
-      <button class="side-btn" data-section="applications">Event Applications</button>
+  <!-- ======================================================================
+       2. ADMIN DASHBOARD APPLICATION SHELL
+       ====================================================================== -->
+  <div class="app-shell" id="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <div class="side-footer">
-        <div id="adminUserEmail" style="word-break:break-all; margin-bottom:0.5rem;"></div>
-        <div style="display:flex; gap:0.4rem;">
-          <a class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.25); text-decoration:none;" href="/user.html" target="_blank" rel="noopener noreferrer">View Site</a>
-          <button class="btn btn-danger btn-sm" id="adminLogoutBtn">Sign Out</button>
+    <aside class="sidebar" id="sidebar" aria-label="Admin Navigation">
+      <div class="sidebar__head">
+        <div class="sidebar__brand">
+          <div class="brand-emblem" id="sidebar-logo-slot" style="width:34px;height:34px;border-radius:9px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="2.6" fill="currentColor"></circle>
+              <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(30 12 12)"></ellipse>
+              <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-30 12 12)"></ellipse>
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <div class="sidebar__title" id="sidebar-org-name">TheScienceCatalyst</div>
+            <span class="sidebar__tag">Admin Panel</span>
+          </div>
         </div>
+        <button type="button" class="sidebar__close" id="close-sidebar-btn" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <nav class="sidebar__nav">
+        <button type="button" class="nav-item is-active" data-view="overview">
+          <span class="nav-item__left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+            <span>Overview</span>
+          </span>
+        </button>
+
+        <div class="nav-group-label">Brand &amp; Identity</div>
+        <button type="button" class="nav-item" data-view="logo">
+          <span class="nav-item__left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+            <span>Logo Management</span>
+          </span>
+        </button>
+
+        <div class="nav-group-label">Directory &amp; Programs</div>
+        <button type="button" class="nav-item" data-view="members">
+          <span class="nav-item__left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
+            <span>Members</span>
+          </span>
+          <span class="nav-count" id="nav-cnt-members">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="olympiads">
+          <span class="nav-item__left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span>Olympiads</span>
+          </span>
+          <span class="nav-count" id="nav-cnt-olympiads">0</span>
+        </button>
+
+        <div class="nav-group-label">Content &amp; Events</div>
+        <button type="button" class="nav-item" data-view="research">
+          <span class="nav-item__left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <span>Research</span>
+          </span>
+          <span class="nav-count" id="nav-cnt-research">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="podcasts">
+          <span class="nav-item__left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
+            <span>Podcasts</span>
+          </span>
+          <span class="nav-count" id="nav-cnt-podcasts">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="interviews">
+          <span class="nav-item__left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Interviews</span>
+          </span>
+          <span class="nav-count" id="nav-cnt-interviews">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="events">
+          <span class="nav-item__left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>Events</span>
+          </span>
+          <span class="nav-count" id="nav-cnt-events">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="applications">
+          <span class="nav-item__left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+            <span>Applications</span>
+          </span>
+          <span class="nav-count" id="nav-cnt-applications">0</span>
+        </button>
+
+        <div class="nav-group-label">Configuration</div>
+        <button type="button" class="nav-item" data-view="settings">
+          <span class="nav-item__left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span>Website Settings</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar__foot">
+        <div class="admin-pill">
+          <span class="admin-pill__dot" aria-hidden="true"></span>
+          <span class="admin-pill__email" id="admin-email-label">Administrator</span>
+        </div>
+        <button type="button" class="btn btn--secondary btn--sm" id="logout-btn" style="background:rgba(255,255,255,0.08);color:#FFF;border-color:rgba(255,255,255,0.16);">
+          Sign Out
+        </button>
       </div>
     </aside>
 
-    <div class="main-col">
+    <!-- Main Workspace -->
+    <div class="workspace">
       <header class="topbar">
-        <div style="display:flex; align-items:center; gap:0.65rem;">
-          <button class="btn btn-outline btn-sm mobile-menu-btn" id="sidebarToggle">&#9776; Menu</button>
-          <h2 id="sectionHeading" style="margin:0; font-size:1.3rem;">Overview</h2>
+        <div class="topbar__left">
+          <button type="button" class="menu-btn" id="open-sidebar-btn" aria-label="Open menu">☰</button>
+          <h2 class="topbar__title" id="topbar-title">Dashboard Overview</h2>
         </div>
-        <div style="display:flex; gap:0.5rem; align-items:center;">
-          <button class="btn btn-outline btn-sm" id="refreshAllBtn">Refresh Data</button>
-          <button class="btn btn-outline btn-sm" id="themeToggle">Theme</button>
+        <div class="topbar__actions">
+          <a href="user.html" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">
+            <span>View Live Site</span><span aria-hidden="true">↗</span>
+          </a>
         </div>
       </header>
 
-      <main class="content-area" id="mainArea"></main>
-    </div>
-  </div>
+      <div class="content">
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="view is-active" id="view-overview">
+          <div class="stats-grid">
+            <div class="stat-card" data-jump="members">
+              <div class="stat-card__top"><span class="stat-card__label">Total Members</span><span class="stat-card__icon">●</span></div>
+              <div class="stat-card__val" id="stat-members">0</div>
+              <div class="stat-card__meta" id="stat-members-sub">Loading Firestore...</div>
+            </div>
+            <div class="stat-card" data-jump="olympiads">
+              <div class="stat-card__top"><span class="stat-card__label">Total Olympiads</span><span class="stat-card__icon">★</span></div>
+              <div class="stat-card__val" id="stat-olympiads">0</div>
+              <div class="stat-card__meta" id="stat-olympiads-sub">Loading Firestore...</div>
+            </div>
+            <div class="stat-card" data-jump="research">
+              <div class="stat-card__top"><span class="stat-card__label">Research &amp; Papers</span><span class="stat-card__icon">▤</span></div>
+              <div class="stat-card__val" id="stat-research">0</div>
+              <div class="stat-card__meta" id="stat-research-sub">Loading Firestore...</div>
+            </div>
+            <div class="stat-card" data-jump="podcasts">
+              <div class="stat-card__top"><span class="stat-card__label">Podcasts</span><span class="stat-card__icon">♪</span></div>
+              <div class="stat-card__val" id="stat-podcasts">0</div>
+              <div class="stat-card__meta" id="stat-podcasts-sub">Loading Firestore...</div>
+            </div>
+            <div class="stat-card" data-jump="interviews">
+              <div class="stat-card__top"><span class="stat-card__label">Interviews</span><span class="stat-card__icon">❝</span></div>
+              <div class="stat-card__val" id="stat-interviews">0</div>
+              <div class="stat-card__meta" id="stat-interviews-sub">Loading Firestore...</div>
+            </div>
+            <div class="stat-card" data-jump="events">
+              <div class="stat-card__top"><span class="stat-card__label">Events</span><span class="stat-card__icon">◷</span></div>
+              <div class="stat-card__val" id="stat-events">0</div>
+              <div class="stat-card__meta" id="stat-events-sub">Loading Firestore...</div>
+            </div>
+          </div>
 
-  <!-- MODAL -->
-  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="modalTitle" style="margin:0;"></h3>
-        <button class="btn btn-outline btn-sm" id="modalCloseBtn">Close</button>
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h3 class="panel__title">Quick Actions</h3>
+                <p class="panel__sub">Jump directly to routine publishing tasks.</p>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="btn btn--primary btn--sm" data-quick-add="olympiads">+ Add Olympiad</button>
+              <button type="button" class="btn btn--accent btn--sm" data-quick-add="members">+ Add Member</button>
+              <button type="button" class="btn btn--secondary btn--sm" data-quick-add="research">+ Add Research</button>
+              <button type="button" class="btn btn--secondary btn--sm" data-quick-add="events">+ Add Event</button>
+              <button type="button" class="btn btn--secondary btn--sm" data-jump="logo">Update Logo URL</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h3 class="panel__title">Recent Activity</h3>
+                <p class="panel__sub">Latest updates across Firestore collections.</p>
+              </div>
+            </div>
+            <div class="activity-list" id="recent-activity-list">
+              <div class="activity-row"><span>Syncing live database...</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: LOGO MANAGEMENT -->
+        <section class="view" id="view-logo">
+          <div class="split-grid">
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h3 class="panel__title">Organisation Logo URL</h3>
+                  <p class="panel__sub">Paste any public HTTPS image URL (PNG, SVG, WebP). Saving updates the public website instantly.</p>
+                </div>
+              </div>
+              <form id="logo-form" class="form-grid">
+                <div class="field">
+                  <label for="logo-url-input">New Logo Image URL</label>
+                  <input type="url" id="logo-url-input" placeholder="https://example.com/thesciencecatalyst-logo.png" />
+                  <small>Leave blank or click Reset to use the built-in molecular emblem fallback.</small>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                  <button type="button" class="btn btn--secondary" id="preview-logo-btn">Preview Logo</button>
+                  <button type="submit" class="btn btn--primary" id="save-logo-btn">Update Logo</button>
+                  <button type="button" class="btn btn--danger" id="reset-logo-btn">Reset to Default</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head">
+                <div>
+                  <h3 class="panel__title">Live Brand Preview</h3>
+                  <p class="panel__sub">How the logo renders on light navbar &amp; dark footer.</p>
+                </div>
+              </div>
+              <div class="logo-preview-stage">
+                <div>
+                  <div style="font-size:.75rem;color:var(--muted);margin-bottom:8px;">Public Navigation Bar</div>
+                  <div class="logo-preview-box" id="logo-preview-light"></div>
+                </div>
+                <div>
+                  <div style="font-size:.75rem;color:var(--muted);margin-bottom:8px;">Public Dark Footer</div>
+                  <div class="logo-preview-box logo-preview-box--dark" id="logo-preview-dark"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: MEMBERS -->
+        <section class="view" id="view-members">
+          <div class="panel">
+            <div class="bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="search-members" placeholder="Search members by name or role..." />
+              </div>
+              <button type="button" class="btn btn--primary" data-open-add="members">+ Add Member</button>
+            </div>
+            <div class="items-grid" id="list-members"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: OLYMPIADS -->
+        <section class="view" id="view-olympiads">
+          <div class="panel">
+            <div class="bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="search-olympiads" placeholder="Search olympiads or subjects..." />
+              </div>
+              <button type="button" class="btn btn--primary" data-open-add="olympiads">+ Add Olympiad</button>
+            </div>
+            <div class="items-grid" id="list-olympiads"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: RESEARCH -->
+        <section class="view" id="view-research">
+          <div class="panel">
+            <div class="bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="search-research" placeholder="Search papers, articles, authors..." />
+              </div>
+              <button type="button" class="btn btn--primary" data-open-add="research">+ Add Publication</button>
+            </div>
+            <div class="items-grid" id="list-research"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: PODCASTS -->
+        <section class="view" id="view-podcasts">
+          <div class="panel">
+            <div class="bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="search-podcasts" placeholder="Search podcast episodes..." />
+              </div>
+              <button type="button" class="btn btn--primary" data-open-add="podcasts">+ Add Episode</button>
+            </div>
+            <div class="items-grid" id="list-podcasts"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: INTERVIEWS -->
+        <section class="view" id="view-interviews">
+          <div class="panel">
+            <div class="bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="search-interviews" placeholder="Search interviewees or topics..." />
+              </div>
+              <button type="button" class="btn btn--primary" data-open-add="interviews">+ Add Interview</button>
+            </div>
+            <div class="items-grid" id="list-interviews"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 8: EVENTS -->
+        <section class="view" id="view-events">
+          <div class="panel">
+            <div class="bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="search-events" placeholder="Search events, workshops..." />
+              </div>
+              <button type="button" class="btn btn--primary" data-open-add="events">+ Create Event</button>
+            </div>
+            <div class="items-grid" id="list-events"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 9: STUDENT APPLICATIONS -->
+        <section class="view" id="view-applications">
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h3 class="panel__title">Membership &amp; Event Applications</h3>
+                <p class="panel__sub">Review submissions sent from the public Join Us &amp; Events forms.</p>
+              </div>
+            </div>
+            <div class="items-grid" id="list-applications"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 10: WEBSITE SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h3 class="panel__title">Website Settings</h3>
+                <p class="panel__sub">Updates `settings/site` in Firestore and syncs automatically to `user.html`.</p>
+              </div>
+            </div>
+            <form id="settings-form" class="form-grid">
+              <div class="form-row">
+                <div class="field">
+                  <label for="set-orgName">Organisation Name</label>
+                  <input type="text" id="set-orgName" required placeholder="TheScienceCatalyst" />
+                </div>
+                <div class="field">
+                  <label for="set-contactEmail">Contact Email</label>
+                  <input type="email" id="set-contactEmail" placeholder="contact@thesciencecatalyst.org" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="set-logoUrl">Logo Image URL</label>
+                <input type="url" id="set-logoUrl" placeholder="https://example.com/logo.png" />
+              </div>
+              <div class="field">
+                <label for="set-footerDescription">Website / Footer Description</label>
+                <textarea id="set-footerDescription" placeholder="Short description displayed on the public website footer..."></textarea>
+              </div>
+
+              <div style="font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);margin-top:6px;">Social Media Links (Optional)</div>
+              <div class="form-row">
+                <div class="field"><label for="set-instagram">Instagram URL</label><input type="url" id="set-instagram" placeholder="https://instagram.com/..." /></div>
+                <div class="field"><label for="set-linkedin">LinkedIn URL</label><input type="url" id="set-linkedin" placeholder="https://linkedin.com/..." /></div>
+                <div class="field"><label for="set-youtube">YouTube URL</label><input type="url" id="set-youtube" placeholder="https://youtube.com/..." /></div>
+                <div class="field"><label for="set-discord">Discord Invite URL</label><input type="url" id="set-discord" placeholder="https://discord.gg/..." /></div>
+                <div class="field"><label for="set-twitter">X / Twitter URL</label><input type="url" id="set-twitter" placeholder="https://x.com/..." /></div>
+                <div class="field"><label for="set-github">GitHub URL</label><input type="url" id="set-github" placeholder="https://github.com/..." /></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn--primary" id="save-settings-btn">Save Website Settings</button>
+              </div>
+            </form>
+          </div>
+        </section>
       </div>
-      <div id="modalBody"></div>
     </div>
   </div>
 
-  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  <!-- ======================================================================
+       3. UNIVERSAL CRUD EDITOR MODAL + DELETE CONFIRMATION MODAL
+       ====================================================================== -->
+  <div class="modal-overlay" id="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+    <div class="modal">
+      <div class="modal__head">
+        <h3 class="modal__title" id="editor-title">Edit Item</h3>
+        <button type="button" class="modal__close" data-close="editor-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="editor-form" class="modal__body">
+        <div id="editor-fields" class="form-grid"></div>
+        <div id="editor-preview-wrap" style="display:none;"></div>
+        <div class="modal__foot">
+          <button type="button" class="btn btn--secondary" data-close="editor-modal">Cancel</button>
+          <button type="submit" class="btn btn--primary" id="editor-save-btn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
+  <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal modal--sm">
+      <div class="modal__head">
+        <h3 class="modal__title" id="confirm-title">Confirm Deletion</h3>
+        <button type="button" class="modal__close" data-close="confirm-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal__body">
+        <p id="confirm-message" style="font-size:.9rem;color:var(--ink-2);">Are you sure you want to permanently delete this item?</p>
+        <div class="modal__foot">
+          <button type="button" class="btn btn--secondary" data-close="confirm-modal">Cancel</button>
+          <button type="button" class="btn btn--danger" id="confirm-ok-btn">Delete Permanently</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- ======================================================================
+       4. APPLICATION LOGIC (FIREBASE v13.5.1 + REAL-TIME CRUD ENGINE)
+       ====================================================================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signInWithPopup,
-      GoogleAuthProvider,
-      signOut,
-      onAuthStateChanged,
-      sendPasswordResetEmail
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      getDoc,
-      getDocs,
-      addDoc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      query,
-      where,
-      orderBy,
-      limit,
-      onSnapshot,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyC4NQKlLtz2kMzMKj_z_4To3pdflDzZI5o",
-      authDomain: "olympiadjourney-a61a2.firebaseapp.com",
-      projectId: "olympiadjourney-a61a2",
-      storageBucket: "olympiadjourney-a61a2.firebasestorage.app",
-      messagingSenderId: "26608620415",
-      appId: "1:26608620415:web:57f1be2aa0a00c302d004a"
+    const ESC_MAP = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
+    const esc = (v) => v == null ? '' : String(v).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
+    const safeUrl = (raw) => {
+      if (!raw || typeof raw !== 'string') return '';
+      const t = raw.trim();
+      if (!t) return '';
+      try { const u = new URL(t); return ['http:', 'https:'].includes(u.protocol) ? u.href : ''; }
+      catch { return ''; }
     };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const googleProvider = new GoogleAuthProvider();
-
-    // ---------------- STATE ----------------
-    const state = {
-      adminUser: null,
-      section: "overview",
-      data: {
-        users: [],
-        members: [],
-        research: [],
-        interviews: [],
-        podcasts: [],
-        articles: [],
-        events: [],
-        applications: [],
-        categories: []
-      },
-      filters: { q: "", status: "all", country: "all" }
+    const initials = (name) => (name || 'SC').trim().split(/\s+/).slice(0,2).map(w => (w[0]||'').toUpperCase()).join('') || 'SC';
+    const tsMs = (o) => {
+      const t = o?.updatedAt || o?.createdAt || o?.publishedAt || o?.date;
+      if (!t) return 0;
+      if (typeof t.toMillis === 'function') return t.toMillis();
+      const p = Date.parse(t); return Number.isNaN(p) ? 0 : p;
     };
-
-    // ---------------- CMS SCHEMAS ----------------
-    const SCHEMAS = {
-      research: {
-        label: "Research Papers",
-        singular: "Research Paper",
-        titleField: "title",
-        hasPublish: true,
-        hasFeatured: true,
-        fields: [
-          { name: "title", label: "Paper Title", type: "text", required: true },
-          { name: "author", label: "Author Name", type: "text", required: true },
-          { name: "affiliation", label: "Author Affiliation", type: "text" },
-          { name: "category", label: "Subject Category", type: "category", required: true },
-          { name: "pdfUrl", label: "External PDF URL (HTTPS)", type: "url", required: true },
-          { name: "thumbnailUrl", label: "Cover Image URL (HTTPS, optional)", type: "url" },
-          { name: "abstract", label: "Abstract", type: "textarea", required: true },
-          { name: "published", label: "Published (visible to public)", type: "checkbox" },
-          { name: "featured", label: "Featured on Homepage", type: "checkbox" }
-        ]
-      },
-      interviews: {
-        label: "Interviews",
-        singular: "Interview",
-        titleField: "title",
-        hasPublish: true,
-        hasFeatured: true,
-        fields: [
-          { name: "title", label: "Interview Title", type: "text", required: true },
-          { name: "guestName", label: "Guest Name", type: "text", required: true },
-          { name: "designation", label: "Guest Designation", type: "text", required: true },
-          { name: "category", label: "Subject Category", type: "category", required: true },
-          { name: "youtubeUrl", label: "YouTube URL (HTTPS)", type: "url", required: true },
-          { name: "thumbnailUrl", label: "Thumbnail URL (HTTPS, optional)", type: "url" },
-          { name: "biography", label: "Guest Biography", type: "textarea" },
-          { name: "description", label: "Interview Description", type: "textarea", required: true },
-          { name: "published", label: "Published", type: "checkbox" },
-          { name: "featured", label: "Featured", type: "checkbox" }
-        ]
-      },
-      podcasts: {
-        label: "Podcasts",
-        singular: "Podcast Episode",
-        titleField: "title",
-        hasPublish: true,
-        hasFeatured: false,
-        fields: [
-          { name: "title", label: "Episode Title", type: "text", required: true },
-          { name: "episodeNumber", label: "Episode Number", type: "number", required: true },
-          { name: "host", label: "Host", type: "text", required: true },
-          { name: "guest", label: "Guest", type: "text" },
-          { name: "category", label: "Category", type: "category", required: true },
-          { name: "mediaUrl", label: "YouTube or External Audio URL (HTTPS)", type: "url", required: true },
-          { name: "thumbnailUrl", label: "Thumbnail URL (HTTPS, optional)", type: "url" },
-          { name: "description", label: "Description", type: "textarea", required: true },
-          { name: "published", label: "Published", type: "checkbox" }
-        ]
-      },
-      articles: {
-        label: "Scientific Articles",
-        singular: "Article",
-        titleField: "title",
-        hasPublish: true,
-        hasFeatured: true,
-        fields: [
-          { name: "title", label: "Article Title", type: "text", required: true },
-          { name: "author", label: "Author", type: "text", required: true },
-          { name: "category", label: "Category", type: "category", required: true },
-          { name: "thumbnailUrl", label: "Cover Image URL (HTTPS, optional)", type: "url" },
-          { name: "description", label: "Short Description", type: "textarea", required: true },
-          { name: "content", label: "Full Article Content", type: "textarea", rows: 8, required: true },
-          { name: "published", label: "Published", type: "checkbox" },
-          { name: "featured", label: "Featured", type: "checkbox" }
-        ]
-      },
-      events: {
-        label: "Events & Competitions",
-        singular: "Event",
-        titleField: "name",
-        hasPublish: true,
-        hasFeatured: true,
-        fields: [
-          { name: "name", label: "Event Name", type: "text", required: true },
-          { name: "category", label: "Event Category", type: "category", required: true },
-          { name: "startDate", label: "Start Date", type: "date", required: true },
-          { name: "endDate", label: "End Date", type: "date" },
-          { name: "registrationDeadline", label: "Registration Deadline", type: "date", required: true },
-          { name: "eligibility", label: "Eligibility", type: "text", required: true },
-          { name: "posterUrl", label: "Event Poster URL (HTTPS, optional)", type: "url" },
-          { name: "applicationLink", label: "External Form Link (HTTPS, optional)", type: "url" },
-          { name: "description", label: "Event Description", type: "textarea", required: true },
-          { name: "registrationOpen", label: "Registration Open", type: "checkbox" },
-          { name: "published", label: "Published", type: "checkbox" },
-          { name: "featured", label: "Featured", type: "checkbox" }
-        ]
-      },
-      categories: {
-        label: "Categories",
-        singular: "Category",
-        titleField: "name",
-        hasPublish: false,
-        hasFeatured: false,
-        fields: [
-          { name: "name", label: "Category Name", type: "text", required: true },
-          { name: "description", label: "Description", type: "textarea" }
-        ]
-      }
-    };
-
-    // ---------------- HELPERS ----------------
-    const $ = (id) => document.getElementById(id);
-
-    function esc(val) {
-      return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function validateHttpsUrl(url) {
-      if (!url) return true;
+    const fmtDate = (v) => {
+      if (!v) return '';
       try {
-        const u = new URL(url.trim());
-        return u.protocol === "https:";
-      } catch {
-        return false;
-      }
+        if (typeof v.toDate === 'function') return v.toDate().toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+        const d = new Date(v);
+        return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+      } catch { return ''; }
+    };
+
+    const FALLBACK_LOGO_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.6" fill="currentColor"></circle><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(30 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-30 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(90 12 12)"></ellipse></svg>`;
+
+    const loginAlert = document.getElementById('login-alert');
+    function setLoginAlert(msg, type = 'error') {
+      if (!msg) { loginAlert.className = 'alert'; loginAlert.textContent = ''; return; }
+      loginAlert.className = `alert is-visible alert--${type}`;
+      loginAlert.textContent = msg;
     }
 
-    function tsToMillis(ts) {
-      if (!ts) return 0;
-      if (typeof ts.toMillis === "function") return ts.toMillis();
-      if (ts.seconds) return ts.seconds * 1000;
-      return Date.parse(ts) || 0;
-    }
-
-    function formatDate(ts) {
-      const ms = tsToMillis(ts);
-      if (!ms) return "—";
-      return new Date(ms).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-    }
-
-    function toast(msg, type = "info") {
-      const el = document.createElement("div");
-      el.className = `toast ${type}`;
+    function toast(msg, isErr = false) {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      el.className = 'toast' + (isErr ? ' toast--err' : '');
       el.textContent = msg;
-      $("toastWrap").appendChild(el);
-      setTimeout(() => el.remove(), 4000);
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
     }
 
-    function openModal(title, html) {
-      $("modalTitle").textContent = title;
-      $("modalBody").innerHTML = html;
-      $("modalBackdrop").classList.add("open");
+    function openModal(id) { document.getElementById(id).classList.add('is-open'); document.body.style.overflow = 'hidden'; }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('is-open');
+      if (!document.querySelector('.modal-overlay.is-open')) document.body.style.overflow = '';
     }
-    function closeModal() {
-      $("modalBackdrop").classList.remove("open");
-      $("modalBody").innerHTML = "";
-    }
-    $("modalCloseBtn").addEventListener("click", closeModal);
-    $("modalBackdrop").addEventListener("click", (e) => { if (e.target === $("modalBackdrop")) closeModal(); });
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+    document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.is-open').forEach(m => closeModal(m.id)); });
 
-    // ---------------- THEME ----------------
-    const savedTheme = localStorage.getItem("tsc_admin_theme") || "light";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    $("themeToggle").addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("tsc_admin_theme", next);
+    // View & Sidebar Navigation
+    const VIEW_TITLES = {
+      overview: 'Dashboard Overview',
+      logo: 'Logo Management',
+      members: 'Members Management',
+      olympiads: 'Olympiads & Competitions',
+      research: 'Research & Publications',
+      podcasts: 'Podcasts Management',
+      interviews: 'Interviews Management',
+      events: 'Events & Workshops',
+      applications: 'Student Applications',
+      settings: 'Website Settings'
+    };
+
+    const sidebar = document.getElementById('sidebar');
+    const sbBackdrop = document.getElementById('sidebar-backdrop');
+    const closeSidebar = () => { sidebar.classList.remove('is-open'); sbBackdrop.classList.remove('is-open'); };
+    document.getElementById('open-sidebar-btn').addEventListener('click', () => { sidebar.classList.add('is-open'); sbBackdrop.classList.add('is-open'); });
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+    sbBackdrop.addEventListener('click', closeSidebar);
+
+    function switchView(viewId) {
+      if (!VIEW_TITLES[viewId]) return;
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('is-active', v.id === `view-${viewId}`));
+      document.querySelectorAll('.nav-item[data-view]').forEach(n => n.classList.toggle('is-active', n.dataset.view === viewId));
+      document.getElementById('topbar-title').textContent = VIEW_TITLES[viewId];
+      closeSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.nav-item[data-view], [data-jump]').forEach(el => {
+      el.addEventListener('click', () => switchView(el.dataset.view || el.dataset.jump));
     });
 
-    // ---------------- ADMIN AUTHENTICATION ----------------
-    onAuthStateChanged(auth, async (user) => {
+    if (location.protocol === 'file:' || location.protocol === 'content:') {
+      setLoginAlert('You opened admin.html from local storage (file://). Deploy to Vercel HTTPS (https://thesciencecatalyst.vercel.app/admin.html) to sign in and connect to Firestore.', 'info');
+    }
+
+    // Dynamic import of Firebase SDK v13.5.1 (matching user.html exactly)
+    let authMod, fsMod, auth, db;
+    try {
+      const [appMod, aMod, fMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js')
+      ]);
+      authMod = aMod; fsMod = fMod;
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyC4NQKlLtz2kMzMKj_z_4To3pdflDzZI5o",
+        authDomain: "olympiadjourney-a61a2.firebaseapp.com",
+        projectId: "olympiadjourney-a61a2",
+        storageBucket: "olympiadjourney-a61a2.firebasestorage.app",
+        messagingSenderId: "26608620415",
+        appId: "1:26608620415:web:57f1be2aa0a00c302d004a"
+      };
+      const app = appMod.initializeApp(firebaseConfig);
+      auth = authMod.getAuth(app);
+      db = fsMod.getFirestore(app);
+    } catch (err) {
+      setLoginAlert('Could not load Firebase SDK. Check your internet connection or open via HTTPS. (' + (err?.message || '') + ')');
+      throw err;
+    }
+
+    // Application Data Store
+    const store = {
+      settings: { orgName: 'TheScienceCatalyst', logoUrl: '', footerDescription: '', contactEmail: '', socials: {} },
+      members: [], olympiads: [], research: [], podcasts: [], interviews: [], events: [], applications: [],
+      search: { members:'', olympiads:'', research:'', podcasts:'', interviews:'', events:'' },
+      unsubs: [],
+      editing: null,
+      pendingConfirm: null
+    };
+
+    /* ----------------------------------------------------------------------
+       AUTHENTICATION FLOW (STRICT `admin: true` CUSTOM CLAIM CHECK)
+       ---------------------------------------------------------------------- */
+    const authScreen = document.getElementById('auth-screen');
+    const appShell = document.getElementById('app-shell');
+
+    function stopListeners() {
+      store.unsubs.forEach(u => { try { u(); } catch {} });
+      store.unsubs = [];
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setLoginAlert('');
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-password').value;
+      if (!email || !pass) { setLoginAlert('Please enter your administrator email and password.'); return; }
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true; btn.textContent = 'Verifying credentials...';
+      try {
+        const cred = await authMod.signInWithEmailAndPassword(auth, email, pass);
+        // Force fresh ID token to verify server-assigned admin custom claim
+        const token = await cred.user.getIdTokenResult(true);
+        if (token.claims?.admin !== true) {
+          await authMod.signOut(auth);
+          setLoginAlert('Access denied. This account does not have administrator privileges (admin custom claim required).');
+        }
+      } catch (err) {
+        setLoginAlert(err?.message || 'Sign in failed. Please check your credentials.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Sign In to Dashboard';
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      stopListeners();
+      await authMod.signOut(auth);
+      toast('Signed out safely.');
+    });
+
+    authMod.onAuthStateChanged(auth, async (user) => {
+      stopListeners();
       if (!user) {
-        state.adminUser = null;
-        $("adminShell").classList.add("hidden");
-        $("authGate").classList.remove("hidden");
-        $("unauthorizedBox").classList.add("hidden");
+        appShell.classList.remove('is-active');
+        authScreen.style.display = 'grid';
+        return;
+      }
+      try {
+        const token = await user.getIdTokenResult(true);
+        if (token.claims?.admin !== true) {
+          await authMod.signOut(auth);
+          setLoginAlert('Authorisation required: your account is not assigned the admin claim.');
+          appShell.classList.remove('is-active');
+          authScreen.style.display = 'grid';
+          return;
+        }
+        document.getElementById('admin-email-label').textContent = user.email || 'Administrator';
+        authScreen.style.display = 'none';
+        appShell.classList.add('is-active');
+        startListeners();
+      } catch (err) {
+        setLoginAlert('Could not verify administrator token: ' + (err?.message || ''));
+        await authMod.signOut(auth);
+      }
+    });
+
+    /* ----------------------------------------------------------------------
+       REAL-TIME FIRESTORE LISTENERS
+       ---------------------------------------------------------------------- */
+    function startListeners() {
+      // Settings (`settings/site`)
+      store.unsubs.push(fsMod.onSnapshot(fsMod.doc(db, 'settings', 'site'), (snap) => {
+        store.settings = snap.exists() ? snap.data() : { orgName: 'TheScienceCatalyst', logoUrl: '', footerDescription: '', contactEmail: '', socials: {} };
+        syncSettingsUI();
+      }, (err) => toast('Settings sync error: ' + err.code, true)));
+
+      const cols = ['members', 'olympiads', 'research', 'podcasts', 'interviews', 'events', 'applications'];
+      cols.forEach((colName) => {
+        const unsub = fsMod.onSnapshot(fsMod.collection(db, colName), (snap) => {
+          const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          rows.sort((a, b) => {
+            if (colName === 'olympiads') {
+              const fa = a.featured ? 0 : 1, fb = b.featured ? 0 : 1;
+              if (fa !== fb) return fa - fb;
+            }
+            const oa = typeof a.order === 'number' ? a.order : 1e9;
+            const ob = typeof b.order === 'number' ? b.order : 1e9;
+            return oa !== ob ? oa - ob : tsMs(b) - tsMs(a);
+          });
+          store[colName] = rows;
+          renderCollection(colName);
+          renderOverview();
+        }, (err) => {
+          console.warn(`Listener error (${colName}):`, err);
+          if (err?.code === 'permission-denied') toast(`Permission denied reading "${colName}". Update Firestore rules.`, true);
+        });
+        store.unsubs.push(unsub);
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       LOGO & WEBSITE SETTINGS SYNC
+       ---------------------------------------------------------------------- */
+    function renderLogoPreview(url, orgName) {
+      const clean = safeUrl(url);
+      const name = esc(orgName || 'TheScienceCatalyst');
+      const brandHtml = clean
+        ? `<img src="${esc(clean)}" alt="${name} Logo" onerror="this.style.display='none'" /><span style="font-family:var(--serif);font-size:1.15rem;font-weight:600;">${name}</span>`
+        : `<span class="brand-emblem" style="width:36px;height:36px;">${FALLBACK_LOGO_SVG}</span><span style="font-family:var(--serif);font-size:1.15rem;font-weight:600;">${name}</span>`;
+      document.getElementById('logo-preview-light').innerHTML = brandHtml;
+      document.getElementById('logo-preview-dark').innerHTML = brandHtml;
+    }
+
+    function syncSettingsUI() {
+      const s = store.settings || {};
+      const orgName = s.orgName || 'TheScienceCatalyst';
+      const logoUrl = s.logoUrl || '';
+      const socials = s.socials || {};
+
+      document.getElementById('sidebar-org-name').textContent = orgName;
+      const sbSlot = document.getElementById('sidebar-logo-slot');
+      const lgSlot = document.getElementById('login-logo-slot');
+      const clean = safeUrl(logoUrl);
+      [sbSlot, lgSlot].forEach(slot => {
+        if (!slot) return;
+        slot.innerHTML = clean ? `<img src="${esc(clean)}" alt="${esc(orgName)}" onerror="this.parentElement.innerHTML='${FALLBACK_LOGO_SVG.replace(/'/g,"\\'")}'" />` : FALLBACK_LOGO_SVG;
+      });
+
+      document.getElementById('logo-url-input').value = logoUrl;
+      renderLogoPreview(logoUrl, orgName);
+
+      document.getElementById('set-orgName').value = orgName;
+      document.getElementById('set-contactEmail').value = s.contactEmail || '';
+      document.getElementById('set-logoUrl').value = logoUrl;
+      document.getElementById('set-footerDescription').value = s.footerDescription || '';
+      document.getElementById('set-instagram').value = socials.instagram || s.instagram || '';
+      document.getElementById('set-linkedin').value = socials.linkedin || s.linkedin || '';
+      document.getElementById('set-youtube').value = socials.youtube || s.youtube || '';
+      document.getElementById('set-discord').value = socials.discord || s.discord || '';
+      document.getElementById('set-twitter').value = socials.twitter || s.twitter || '';
+      document.getElementById('set-github').value = socials.github || s.github || '';
+    }
+
+    document.getElementById('preview-logo-btn').addEventListener('click', () => {
+      const url = document.getElementById('logo-url-input').value.trim();
+      if (url && !safeUrl(url)) { toast('Please enter a valid http:// or https:// image URL.', true); return; }
+      renderLogoPreview(url, store.settings?.orgName);
+      toast('Logo preview updated.');
+    });
+
+    document.getElementById('logo-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = document.getElementById('logo-url-input').value.trim();
+      if (url && !safeUrl(url)) { toast('Enter a valid HTTPS image URL.', true); return; }
+      const btn = document.getElementById('save-logo-btn'); btn.disabled = true; btn.textContent = 'Updating...';
+      try {
+        await fsMod.setDoc(fsMod.doc(db, 'settings', 'site'), {
+          logoUrl: url,
+          orgName: store.settings?.orgName || 'TheScienceCatalyst',
+          updatedAt: fsMod.serverTimestamp()
+        }, { merge: true });
+        toast('Organisation logo updated on public site!');
+      } catch (err) {
+        toast('Failed to update logo: ' + (err?.message || ''), true);
+      } finally { btn.disabled = false; btn.textContent = 'Update Logo'; }
+    });
+
+    document.getElementById('reset-logo-btn').addEventListener('click', () => {
+      confirmAction('Reset Organisation Logo', 'Clear the custom logo URL and revert the public website to the default molecular emblem?', async () => {
+        await fsMod.setDoc(fsMod.doc(db, 'settings', 'site'), { logoUrl: '', updatedAt: fsMod.serverTimestamp() }, { merge: true });
+        toast('Logo reset to default emblem.');
+      });
+    });
+
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('save-settings-btn'); btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        await fsMod.setDoc(fsMod.doc(db, 'settings', 'site'), {
+          orgName: document.getElementById('set-orgName').value.trim() || 'TheScienceCatalyst',
+          contactEmail: document.getElementById('set-contactEmail').value.trim(),
+          logoUrl: document.getElementById('set-logoUrl').value.trim(),
+          footerDescription: document.getElementById('set-footerDescription').value.trim(),
+          socials: {
+            instagram: document.getElementById('set-instagram').value.trim(),
+            linkedin: document.getElementById('set-linkedin').value.trim(),
+            youtube: document.getElementById('set-youtube').value.trim(),
+            discord: document.getElementById('set-discord').value.trim(),
+            twitter: document.getElementById('set-twitter').value.trim(),
+            github: document.getElementById('set-github').value.trim()
+          },
+          updatedAt: fsMod.serverTimestamp()
+        }, { merge: true });
+        toast('Website settings saved!');
+      } catch (err) {
+        toast('Could not save settings: ' + (err?.message || ''), true);
+      } finally { btn.disabled = false; btn.textContent = 'Save Website Settings'; }
+    });
+
+    /* ----------------------------------------------------------------------
+       OVERVIEW STATS & RECENT ACTIVITY
+       ---------------------------------------------------------------------- */
+    function renderOverview() {
+      const pubCount = (arr) => arr.filter(x => x.published !== false && x.status !== 'draft' && x.status !== 'hidden').length;
+      const keys = ['members', 'olympiads', 'research', 'podcasts', 'interviews', 'events'];
+      keys.forEach((k) => {
+        const total = store[k].length;
+        const pub = pubCount(store[k]);
+        document.getElementById(`stat-${k}`).textContent = String(total);
+        document.getElementById(`stat-${k}-sub`).textContent = `${pub} live · ${total - pub} unpublished`;
+        document.getElementById(`nav-cnt-${k}`).textContent = String(total);
+      });
+      document.getElementById('nav-cnt-applications').textContent = String(store.applications.length);
+
+      const combined = [
+        ...store.members.map(x => ({ kind:'Member', title: x.fullName || x.name, time: tsMs(x), view:'members' })),
+        ...store.olympiads.map(x => ({ kind:'Olympiad', title: x.name || x.title, time: tsMs(x), view:'olympiads' })),
+        ...store.research.map(x => ({ kind:'Research', title: x.title, time: tsMs(x), view:'research' })),
+        ...store.podcasts.map(x => ({ kind:'Podcast', title: x.title, time: tsMs(x), view:'podcasts' })),
+        ...store.interviews.map(x => ({ kind:'Interview', title: x.intervieweeName || x.title, time: tsMs(x), view:'interviews' })),
+        ...store.events.map(x => ({ kind:'Event', title: x.title, time: tsMs(x), view:'events' })),
+        ...store.applications.map(x => ({ kind:'Application', title: `${x.fullName || 'Student'} — ${x.targetTitle || 'Membership'}`, time: tsMs(x), view:'applications' }))
+      ].sort((a, b) => b.time - a.time).slice(0, 8);
+
+      const list = document.getElementById('recent-activity-list');
+      list.innerHTML = combined.length
+        ? combined.map(it => `
+            <div class="activity-row">
+              <div><span class="badge badge--blue" style="margin-right:8px;">${esc(it.kind)}</span><strong>${esc(it.title || 'Untitled')}</strong></div>
+              <span style="font-size:.76rem;color:var(--muted);white-space:nowrap;">${it.time ? fmtDate(new Date(it.time)) : 'Recently'}</span>
+            </div>
+          `).join('')
+        : `<div class="activity-row" style="color:var(--muted);">No records yet. Use Quick Actions above to add your first member, olympiad, or publication.</div>`;
+    }
+
+    /* ----------------------------------------------------------------------
+       COLLECTION LIST RENDERERS
+       ---------------------------------------------------------------------- */
+    function isLive(o) { return o.published !== false && o.status !== 'draft' && o.status !== 'hidden'; }
+
+    function thumbHtml(url, fallbackText, round = false) {
+      const u = safeUrl(url);
+      const cls = 'item-thumb' + (round ? ' item-thumb--round' : '');
+      if (!u) return `<div class="${cls}">${esc(fallbackText)}</div>`;
+      return `<div class="${cls}"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove();this.parentElement.textContent='${esc(fallbackText)}';" /></div>`;
+    }
+
+    function renderCollection(colName) {
+      const wrap = document.getElementById(`list-${colName}`);
+      if (!wrap) return;
+      const q = (store.search[colName] || '').trim().toLowerCase();
+      const rows = store[colName].filter(item => {
+        if (!q) return true;
+        return Object.values(item).filter(v => typeof v === 'string').join(' ').toLowerCase().includes(q);
+      });
+
+      if (!rows.length) {
+        wrap.innerHTML = `<div class="empty-box"><strong>No ${esc(colName)} found</strong><span>${q ? 'Try a different search keyword.' : 'Click the Add button above to create your first entry.'}</span></div>`;
         return;
       }
 
-      try {
-        // Force token refresh so newly granted/revoked custom claims apply immediately
-        const tokenResult = await user.getIdTokenResult(true);
-        if (tokenResult.claims && tokenResult.claims.admin === true) {
-          state.adminUser = user;
-          $("adminUserEmail").textContent = user.email || user.uid;
-          $("authGate").classList.add("hidden");
-          $("adminShell").classList.remove("hidden");
-          await loadAllCollections();
-        } else {
-          state.adminUser = null;
-          $("adminShell").classList.add("hidden");
-          $("authGate").classList.remove("hidden");
-          $("unauthorizedBox").classList.remove("hidden");
-          toast("Unauthorized account. Admin custom claim required.", "error");
+      if (colName === 'applications') {
+        wrap.innerHTML = rows.map(a => `
+          <article class="item-card">
+            <div class="item-card__head">
+              ${thumbHtml('', initials(a.fullName), true)}
+              <div class="item-info">
+                <div class="item-title">${esc(a.fullName || 'Student Applicant')}</div>
+                <div class="item-sub">${esc(a.email || '')} · ${esc(a.targetTitle || a.interest || 'Membership')}</div>
+                <p class="item-desc">${esc(a.statement || '')}</p>
+                <div class="item-tags">
+                  <span class="badge ${a.status === 'approved' ? 'badge--ok' : a.status === 'rejected' ? 'badge--danger' : 'badge--gold'}">${esc(a.status || 'pending')}</span>
+                  ${a.school ? `<span class="badge badge--draft">${esc(a.school)}</span>` : ''}
+                  ${a.createdAt ? `<span class="badge badge--draft">${esc(fmtDate(a.createdAt))}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn--accent btn--sm" data-app-status="approved" data-id="${esc(a.id)}">Approve</button>
+              <button type="button" class="btn btn--secondary btn--sm" data-app-status="rejected" data-id="${esc(a.id)}">Reject</button>
+              <button type="button" class="btn btn--danger btn--sm" data-del="applications" data-id="${esc(a.id)}" data-label="${esc(a.fullName || 'this application')}">Delete</button>
+            </div>
+          </article>
+        `).join('');
+        return;
+      }
+
+      wrap.innerHTML = rows.map((item) => {
+        const live = isLive(item);
+        let title = '', sub = '', desc = '', img = '', round = false, extraBadges = '';
+
+        if (colName === 'members') {
+          title = item.fullName || item.name || 'Unnamed Member';
+          sub = item.position || item.designation || 'Member';
+          desc = item.bio || '';
+          img = item.photoUrl || item.imageUrl || '';
+          round = true;
+          extraBadges = `<span class="badge badge--draft">Order #${esc(item.order ?? 0)}</span>`;
+        } else if (colName === 'olympiads') {
+          title = item.name || item.title || 'Untitled Olympiad';
+          sub = `${item.subject || 'STEM'} · ${item.importantDates || item.examDate || 'Dates TBA'}`;
+          desc = item.shortDescription || item.description || '';
+          img = item.bannerUrl || item.thumbnailUrl || '';
+          extraBadges = `
+            ${item.featured ? '<span class="badge badge--gold">★ Featured</span>' : ''}
+            <span class="badge badge--blue">${esc(item.registrationStatus || 'Upcoming')}</span>
+          `;
+        } else if (colName === 'research') {
+          title = item.title || 'Untitled Research';
+          sub = `${item.author || 'TheScienceCatalyst'} · ${item.category || 'Research Paper'}`;
+          desc = item.description || '';
+          img = item.thumbnailUrl || item.imageUrl || '';
+        } else if (colName === 'podcasts') {
+          title = item.title || 'Untitled Episode';
+          sub = `${item.episodeNumber ? 'EP ' + item.episodeNumber + ' · ' : ''}${fmtDate(item.publishedAt) || 'Date TBA'}`;
+          desc = item.description || '';
+          img = item.thumbnailUrl || '';
+        } else if (colName === 'interviews') {
+          title = item.intervieweeName || item.title || 'Featured Guest';
+          sub = item.intervieweeTitle || 'Scientist / Researcher';
+          desc = item.description || '';
+          img = item.imageUrl || item.photoUrl || '';
+          round = true;
+        } else if (colName === 'events') {
+          title = item.title || 'Untitled Event';
+          sub = `${item.type || 'Event'} · ${fmtDate(item.eventDate) || 'Date TBA'}`;
+          desc = item.description || '';
+          img = item.bannerUrl || '';
+          extraBadges = `<span class="badge badge--blue">${esc(item.eventStatus || 'Upcoming')}</span>`;
         }
-      } catch (err) {
-        console.error(err);
-        toast("Failed to verify administrator privileges.", "error");
-      }
+
+        return `
+          <article class="item-card">
+            <div class="item-card__head">
+              ${thumbHtml(img, initials(title), round)}
+              <div class="item-info">
+                <div class="item-title">${esc(title)}</div>
+                <div class="item-sub">${esc(sub)}</div>
+                ${desc ? `<p class="item-desc">${esc(desc)}</p>` : ''}
+                <div class="item-tags">
+                  <span class="badge ${live ? 'badge--ok' : 'badge--draft'}">${live ? 'Published' : 'Unpublished'}</span>
+                  ${extraBadges}
+                </div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn--secondary btn--sm" data-edit="${colName}" data-id="${esc(item.id)}">Edit</button>
+              <button type="button" class="btn btn--secondary btn--sm" data-toggle-pub="${colName}" data-id="${esc(item.id)}">${live ? 'Unpublish' : 'Publish'}</button>
+              <button type="button" class="btn btn--danger btn--sm" data-del="${colName}" data-id="${esc(item.id)}" data-label="${esc(title)}">Delete</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Bind search inputs
+    ['members', 'olympiads', 'research', 'podcasts', 'interviews', 'events'].forEach(col => {
+      document.getElementById(`search-${col}`)?.addEventListener('input', (e) => {
+        store.search[col] = e.target.value;
+        renderCollection(col);
+      });
     });
 
-    $("adminLoginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      $("adminLoginBtn").disabled = true;
-      try {
-        await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPassword").value);
-      } catch (err) {
-        toast(err.message || "Sign in failed.", "error");
-      } finally {
-        $("adminLoginBtn").disabled = false;
+    /* ----------------------------------------------------------------------
+       SCHEMA-DRIVEN MODAL FORMS (WITH LIVE IMAGE & OLYMPIAD CARD PREVIEWS)
+       ---------------------------------------------------------------------- */
+    const SCHEMAS = {
+      members: {
+        singular: 'Member',
+        previewField: 'photoUrl',
+        fields: [
+          { id:'fullName', label:'Full Name', req:true, placeholder:'e.g., Lena' },
+          { id:'position', label:'Position / Designation', req:true, placeholder:'e.g., Founder & President' },
+          { id:'bio', label:'Biography', type:'textarea', req:true, placeholder:'Short biography displayed on the public member card...' },
+          { id:'photoUrl', label:'Profile Image URL', type:'url', placeholder:'https://example.com/photo.jpg' },
+          { id:'email', label:'Email (Optional)', type:'email', placeholder:'member@example.com', row:2 },
+          { id:'socialLink', label:'Social / Profile Link (Optional)', type:'url', placeholder:'https://linkedin.com/in/...', row:2 },
+          { id:'order', label:'Display Order (Lower appears first)', type:'number', def:10, row:2 },
+          { id:'published', label:'Active — Display publicly on website', type:'checkbox', def:true }
+        ]
+      },
+      olympiads: {
+        singular: 'Olympiad',
+        olympiadPreview: true,
+        fields: [
+          { id:'name', label:'Olympiad Name', req:true, placeholder:'e.g., Axiom International Olympiads (AIO)' },
+          { id:'subject', label:'Subject / Category', req:true, placeholder:'e.g., Mathematics & Physics', row:2 },
+          { id:'registrationStatus', label:'Registration Status', type:'select', options:['Open','Upcoming','Closing Soon','Closed'], def:'Open', row:2 },
+          { id:'shortDescription', label:'Short Description (Shown on card)', type:'textarea', req:true, placeholder:'Concise 1–2 sentence overview...' },
+          { id:'fullDescription', label:'Full Description (Shown in View Details modal)', type:'textarea', placeholder:'Detailed competition structure, rounds, and syllabus...' },
+          { id:'bannerUrl', label:'Banner Image URL', type:'url', placeholder:'https://example.com/aio-banner.jpg' },
+          { id:'registrationLink', label:'Registration Link', type:'url', placeholder:'https://aio-official.vercel.app/...', row:2 },
+          { id:'officialWebsite', label:'Official Website Link', type:'url', placeholder:'https://aio-official.vercel.app/', row:2 },
+          { id:'eligibility', label:'Eligibility Criteria', req:true, placeholder:'e.g., High school students globally (Grades 8–12)' },
+          { id:'regOpenDate', label:'Registration Opens', type:'date', row:3 },
+          { id:'regCloseDate', label:'Registration Closes', type:'date', row:3 },
+          { id:'examDate', label:'Examination Date', type:'date', row:3 },
+          { id:'additionalInfo', label:'Additional Information', type:'textarea', placeholder:'Awards, format, fees, or syllabus notes...' },
+          { id:'featured', label:'Featured Olympiad (Highlights & pins to the top of the public page)', type:'checkbox', def:false },
+          { id:'published', label:'Published — Visible on public website', type:'checkbox', def:true }
+        ]
+      },
+      research: {
+        singular: 'Research Publication',
+        previewField: 'thumbnailUrl',
+        fields: [
+          { id:'title', label:'Publication Title', req:true, placeholder:'Title of research paper or article' },
+          { id:'author', label:'Author Name(s)', req:true, placeholder:'e.g., Student Research Team', row:2 },
+          { id:'category', label:'Category', type:'select', options:['Research Paper','Article','Resource','Publication'], def:'Research Paper', row:2 },
+          { id:'description', label:'Description / Abstract', type:'textarea', req:true, placeholder:'Summary of the publication...' },
+          { id:'thumbnailUrl', label:'Thumbnail Image URL', type:'url', placeholder:'https://example.com/thumb.jpg' },
+          { id:'externalLink', label:'Research Paper / Reading Link', type:'url', req:true, placeholder:'https://...' },
+          { id:'publishedAt', label:'Publication Date', type:'date' },
+          { id:'published', label:'Published — Visible on public website', type:'checkbox', def:true }
+        ]
+      },
+      podcasts: {
+        singular: 'Podcast Episode',
+        previewField: 'thumbnailUrl',
+        fields: [
+          { id:'title', label:'Episode Title', req:true, placeholder:'Episode title' },
+          { id:'episodeNumber', label:'Episode Number (Optional)', placeholder:'e.g., 01', row:2 },
+          { id:'publishedAt', label:'Publication Date', type:'date', row:2 },
+          { id:'description', label:'Episode Description', type:'textarea', req:true, placeholder:'What this episode covers...' },
+          { id:'thumbnailUrl', label:'Thumbnail Image URL', type:'url', placeholder:'https://example.com/ep-cover.jpg' },
+          { id:'listenLink', label:'External Listening Link (Spotify, YouTube, etc.)', type:'url', req:true, placeholder:'https://...' },
+          { id:'published', label:'Published — Visible on public website', type:'checkbox', def:true }
+        ]
+      },
+      interviews: {
+        singular: 'Interview',
+        previewField: 'imageUrl',
+        fields: [
+          { id:'intervieweeName', label:'Interviewee Name', req:true, placeholder:'e.g., Dr. Jane Doe' },
+          { id:'intervieweeTitle', label:'Designation / Affiliation', req:true, placeholder:'e.g., Professor of Astrophysics' },
+          { id:'description', label:'Description', type:'textarea', req:true, placeholder:'Highlights from the conversation...' },
+          { id:'imageUrl', label:'Photograph URL', type:'url', placeholder:'https://example.com/guest.jpg' },
+          { id:'interviewLink', label:'Interview Link', type:'url', req:true, placeholder:'https://...' },
+          { id:'publishedAt', label:'Publication Date', type:'date' },
+          { id:'published', label:'Published — Visible on public website', type:'checkbox', def:true }
+        ]
+      },
+      events: {
+        singular: 'Event',
+        previewField: 'bannerUrl',
+        fields: [
+          { id:'title', label:'Event Name', req:true, placeholder:'e.g., International Science Workshop' },
+          { id:'type', label:'Event Type', type:'select', options:['Event','Workshop','Competition','Opportunity'], def:'Event', row:2 },
+          { id:'eventStatus', label:'Event Status', type:'select', options:['Upcoming','Open','Completed','Cancelled'], def:'Upcoming', row:2 },
+          { id:'eventDate', label:'Event Date', type:'date', req:true, row:2 },
+          { id:'location', label:'Location / Mode', placeholder:'Online / Zoom', def:'Online', row:2 },
+          { id:'description', label:'Description', type:'textarea', req:true, placeholder:'Details about the event...' },
+          { id:'bannerUrl', label:'Banner Image URL (Optional)', type:'url', placeholder:'https://example.com/event.jpg' },
+          { id:'registrationLink', label:'Registration Link (Leave empty to allow built-in Apply form)', type:'url', placeholder:'https://...' },
+          { id:'published', label:'Published — Visible on public website', type:'checkbox', def:true }
+        ]
       }
-    });
-
-    $("adminGoogleBtn").addEventListener("click", async () => {
-      try {
-        await signInWithPopup(auth, googleProvider);
-      } catch (err) {
-        toast(err.message || "Google sign in failed.", "error");
-      }
-    });
-
-    const doSignOut = async () => {
-      await signOut(auth);
-      toast("Signed out.");
     };
-    $("adminLogoutBtn").addEventListener("click", doSignOut);
-    $("unauthSignOutBtn").addEventListener("click", doSignOut);
 
-    // ---------------- DATA LOADING ----------------
-    async function loadAllCollections() {
-      $("mainArea").innerHTML = `<div class="panel">Loading Firestore collections...</div>`;
-      const names = Object.keys(state.data);
-      try {
-        const snaps = await Promise.all(names.map((n) => getDocs(query(collection(db, n), limit(250)))));
-        names.forEach((n, i) => {
-          state.data[n] = snaps[i].docs.map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => tsToMillis(b.createdAt || b.appliedAt || b.submittedAt) - tsToMillis(a.createdAt || a.appliedAt || a.submittedAt));
-        });
-        renderSection();
-      } catch (err) {
-        console.error(err);
-        $("mainArea").innerHTML = `<div class="panel" style="color:var(--danger);">Failed to read Firestore: ${esc(err.message)}. Verify <code>firestore.rules</code> is deployed and your account has the <code>admin: true</code> custom claim.</div>`;
+    function renderFieldHtml(f, val) {
+      const fid = `f-${f.id}`;
+      if (f.type === 'checkbox') {
+        const checked = val !== undefined ? !!val : !!f.def;
+        return `<label class="check-row"><input type="checkbox" id="${fid}" ${checked ? 'checked' : ''} /><span>${esc(f.label)}</span></label>`;
       }
+      const v = val !== undefined && val !== null ? val : (f.def ?? '');
+      const req = f.req ? 'required' : '';
+      let input = '';
+      if (f.type === 'textarea') {
+        input = `<textarea id="${fid}" ${req} placeholder="${esc(f.placeholder || '')}">${esc(v)}</textarea>`;
+      } else if (f.type === 'select') {
+        input = `<select id="${fid}" ${req}>${f.options.map(o => `<option value="${esc(o)}" ${String(v)===o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+      } else {
+        input = `<input type="${f.type || 'text'}" id="${fid}" ${req} value="${esc(v)}" placeholder="${esc(f.placeholder || '')}" />`;
+      }
+      return `<div class="field"><label for="${fid}">${esc(f.label)}${f.req ? ' *' : ''}</label>${input}</div>`;
     }
 
-    $("refreshAllBtn").addEventListener("click", loadAllCollections);
-    $("sidebarToggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+    function openEditor(colName, id = null) {
+      const schema = SCHEMAS[colName];
+      if (!schema) return;
+      const existing = id ? store[colName].find(x => x.id === id) : null;
+      store.editing = { colName, id, existing };
 
-    document.querySelectorAll(".side-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.section = btn.dataset.section;
-        state.filters = { q: "", status: "all", country: "all" };
-        document.querySelectorAll(".side-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        $("sidebar").classList.remove("open");
-        renderSection();
-      });
+      document.getElementById('editor-title').textContent = existing ? `Edit ${schema.singular}` : `Add ${schema.singular}`;
+      const container = document.getElementById('editor-fields');
+
+      // Group consecutive fields with `row: 2` or `row: 3`
+      let html = '';
+      for (let i = 0; i < schema.fields.length; i++) {
+        const f = schema.fields[i];
+        const getVal = (field) => {
+          if (!existing) return undefined;
+          if (field.id === 'published') return isLive(existing);
+          if (field.id === 'shortDescription') return existing.shortDescription ?? existing.description ?? '';
+          return existing[field.id];
+        };
+        if (f.row === 2 && schema.fields[i + 1]?.row === 2) {
+          html += `<div class="form-row">${renderFieldHtml(f, getVal(f))}${renderFieldHtml(schema.fields[i+1], getVal(schema.fields[i+1]))}</div>`;
+          i++;
+        } else if (f.row === 3 && schema.fields[i + 1]?.row === 3 && schema.fields[i + 2]?.row === 3) {
+          html += `<div class="form-row form-row--3">${renderFieldHtml(f, getVal(f))}${renderFieldHtml(schema.fields[i+1], getVal(schema.fields[i+1]))}${renderFieldHtml(schema.fields[i+2], getVal(schema.fields[i+2]))}</div>`;
+          i += 2;
+        } else {
+          html += renderFieldHtml(f, getVal(f));
+        }
+      }
+      container.innerHTML = html;
+
+      // Setup live previews
+      const previewWrap = document.getElementById('editor-preview-wrap');
+      if (schema.olympiadPreview) {
+        previewWrap.style.display = 'block';
+        const updateOlympiadPreview = () => {
+          const name = document.getElementById('f-name').value.trim() || 'Olympiad Title Preview';
+          const subj = document.getElementById('f-subject').value.trim() || 'STEM Olympiad';
+          const status = document.getElementById('f-registrationStatus').value;
+          const desc = document.getElementById('f-shortDescription').value.trim() || 'Short description will appear here on the public card.';
+          const ban = safeUrl(document.getElementById('f-bannerUrl').value);
+          const feat = document.getElementById('f-featured').checked;
+          previewWrap.innerHTML = `
+            <div style="font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px;">Live Public Card Preview</div>
+            <div class="preview-card">
+              <div class="preview-card__img">${ban ? `<img src="${esc(ban)}" alt="" onerror="this.remove()" />` : '<span>Banner Preview</span>'}</div>
+              <div class="preview-card__body">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="badge badge--blue">${esc(subj)}</span>
+                  <span class="badge badge--ok">${esc(status)}</span>
+                  ${feat ? '<span class="badge badge--gold">★ Featured</span>' : ''}
+                </div>
+                <strong style="font-family:var(--serif);font-size:1.15rem;">${esc(name)}</strong>
+                <p style="font-size:.83rem;color:var(--ink-2);">${esc(desc)}</p>
+              </div>
+            </div>
+          `;
+        };
+        ['f-name','f-subject','f-registrationStatus','f-shortDescription','f-bannerUrl','f-featured'].forEach(fid => {
+          document.getElementById(fid)?.addEventListener('input', updateOlympiadPreview);
+          document.getElementById(fid)?.addEventListener('change', updateOlympiadPreview);
+        });
+        updateOlympiadPreview();
+      } else if (schema.previewField) {
+        previewWrap.style.display = 'block';
+        const input = document.getElementById(`f-${schema.previewField}`);
+        const updateImgPreview = () => {
+          const u = safeUrl(input?.value || '');
+          previewWrap.innerHTML = `<div class="img-inline-preview">${u ? `<img src="${esc(u)}" alt="Preview" onerror="this.parentElement.textContent='Could not load image from this URL'" />` : 'Image preview appears here when you paste a valid URL'}</div>`;
+        };
+        input?.addEventListener('input', updateImgPreview);
+        updateImgPreview();
+      } else {
+        previewWrap.style.display = 'none';
+        previewWrap.innerHTML = '';
+      }
+
+      openModal('editor-modal');
+    }
+
+    // Save Editor Form to Firestore
+    document.getElementById('editor-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!store.editing) return;
+      const { colName, id } = store.editing;
+      const schema = SCHEMAS[colName];
+      const payload = {};
+
+      for (const f of schema.fields) {
+        const el = document.getElementById(`f-${f.id}`);
+        if (!el) continue;
+        if (f.type === 'checkbox') payload[f.id] = el.checked;
+        else if (f.type === 'number') payload[f.id] = el.value === '' ? 10 : Number(el.value);
+        else payload[f.id] = el.value.trim();
+
+        if (f.type === 'url' && payload[f.id] && !safeUrl(payload[f.id])) {
+          toast(`Invalid URL in "${f.label}". Include https://`, true);
+          el.focus();
+          return;
+        }
+      }
+
+      // Normalize status & user.html compatibility fields
+      const pub = payload.published !== false;
+      payload.published = pub;
+      payload.status = pub ? 'published' : 'draft';
+      payload.updatedAt = fsMod.serverTimestamp();
+      if (!id) payload.createdAt = fsMod.serverTimestamp();
+
+      if (colName === 'olympiads') {
+        // Keep `user.html` seamlessly compatible without requiring edits
+        payload.title = payload.name;
+        payload.description = payload.fullDescription || payload.shortDescription;
+        const dateParts = [];
+        if (payload.regOpenDate) dateParts.push(`Opens ${fmtDate(payload.regOpenDate)}`);
+        if (payload.regCloseDate) dateParts.push(`Closes ${fmtDate(payload.regCloseDate)}`);
+        if (payload.examDate) dateParts.push(`Exam ${fmtDate(payload.examDate)}`);
+        payload.importantDates = dateParts.join(' · ') || 'See details';
+        payload.order = payload.featured ? 0 : 10;
+      }
+
+      if (colName === 'research') {
+        payload.type = payload.category;
+      }
+
+      const btn = document.getElementById('editor-save-btn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        if (id) {
+          await fsMod.setDoc(fsMod.doc(db, colName, id), payload, { merge: true });
+          toast(`${schema.singular} updated.`);
+        } else {
+          await fsMod.addDoc(fsMod.collection(db, colName), payload);
+          toast(`${schema.singular} created.`);
+        }
+        closeModal('editor-modal');
+      } catch (err) {
+        toast('Save failed: ' + (err?.message || 'Permission denied'), true);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Save Changes';
+      }
     });
 
-    // ---------------- SECTION ROUTER ----------------
-    function renderSection() {
-      const sec = state.section;
-      if (sec === "overview") {
-        $("sectionHeading").textContent = "Dashboard Overview";
-        return renderOverview();
-      }
-      if (sec === "members") {
-        $("sectionHeading").textContent = "Membership Management";
-        return renderMembers();
-      }
-      if (sec === "applications") {
-        $("sectionHeading").textContent = "Event Applications";
-        return renderApplications();
-      }
-      if (SCHEMAS[sec]) {
-        $("sectionHeading").textContent = SCHEMAS[sec].label;
-        return renderCmsSection(sec);
-      }
+    /* ----------------------------------------------------------------------
+       CONFIRMATION DIALOG & DELEGATED ACTION HANDLERS
+       ---------------------------------------------------------------------- */
+    function confirmAction(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      store.pendingConfirm = onConfirm;
+      openModal('confirm-modal');
     }
 
-    // ---------------- OVERVIEW ----------------
-    function renderOverview() {
-      const d = state.data;
-      const approvedMembers = d.members.filter((m) => m.applicationStatus === "approved").length;
-      const pendingMembers = d.members.filter((m) => m.applicationStatus === "pending").length;
-      const stats = [
-        ["Registered Users", d.users.length],
-        ["Approved Members", approvedMembers],
-        ["Pending Memberships", pendingMembers],
-        ["Research Papers", d.research.length],
-        ["Interviews", d.interviews.length],
-        ["Podcasts", d.podcasts.length],
-        ["Articles", d.articles.length],
-        ["Events", d.events.length],
-        ["Event Applications", d.applications.length]
-      ];
+    document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
+      if (!store.pendingConfirm) return;
+      const fn = store.pendingConfirm;
+      store.pendingConfirm = null;
+      const btn = document.getElementById('confirm-ok-btn'); btn.disabled = true;
+      try { await fn(); closeModal('confirm-modal'); }
+      catch (err) { toast('Action failed: ' + (err?.message || ''), true); }
+      finally { btn.disabled = false; }
+    });
 
-      const pendingMemRows = d.members.filter((m) => m.applicationStatus === "pending").slice(0, 5);
-      const pendingAppRows = d.applications.filter((a) => (a.status || "pending") === "pending").slice(0, 5);
+    document.addEventListener('click', async (e) => {
+      const addBtn = e.target.closest('[data-open-add], [data-quick-add]');
+      if (addBtn) {
+        const col = addBtn.dataset.openAdd || addBtn.dataset.quickAdd;
+        if (addBtn.dataset.quickAdd) switchView(col);
+        openEditor(col, null);
+        return;
+      }
 
-      $("mainArea").innerHTML = `
-        <div class="stats-grid">
-          ${stats.map(([l, v]) => `<div class="stat-card"><div class="stat-label">${esc(l)}</div><div class="stat-value">${esc(v)}</div></div>`).join("")}
-        </div>
-        <div class="form-grid">
-          <div class="panel">
-            <h3>Pending Membership Applications (${pendingMembers})</h3>
-            ${pendingMemRows.length ? pendingMemRows.map((m) => {
-              const u = d.users.find((x) => x.uid === m.uid || x.id === m.id) || {};
-              return `<div style="display:flex; justify-content:space-between; align-items:center; padding:0.55rem 0; border-bottom:1px solid var(--border); gap:0.5rem;">
-                <div><strong>${esc(u.fullName || u.email || m.uid)}</strong><div class="helper">${esc(u.country || "No country")} &middot; ${esc(formatDate(m.appliedAt))}</div></div>
-                <button class="btn btn-outline btn-sm" data-goto="members">Review</button>
-              </div>`;
-            }).join("") : `<p class="helper">No pending membership applications.</p>`}
-          </div>
-          <div class="panel">
-            <h3>Pending Event Applications (${d.applications.filter((a) => (a.status || "pending") === "pending").length})</h3>
-            ${pendingAppRows.length ? pendingAppRows.map((a) => `
-              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.55rem 0; border-bottom:1px solid var(--border); gap:0.5rem;">
-                <div><strong>${esc(a.applicantName || a.applicantEmail)}</strong><div class="helper">${esc(a.eventName || a.eventId)}</div></div>
-                <button class="btn btn-outline btn-sm" data-goto="applications">Review</button>
-              </div>`).join("") : `<p class="helper">No pending event applications.</p>`}
-          </div>
-        </div>`;
+      const editBtn = e.target.closest('[data-edit]');
+      if (editBtn) { openEditor(editBtn.dataset.edit, editBtn.dataset.id); return; }
 
-      $("mainArea").querySelectorAll("[data-goto]").forEach((b) => {
-        b.addEventListener("click", () => {
-          document.querySelector(`.side-btn[data-section="${b.dataset.goto}"]`)?.click();
-        });
-      });
-    }
-
-    // ---------------- CMS SECTION (CRUD + PUBLISH + FEATURE + PREVIEW) ----------------
-    function renderCmsSection(colName) {
-      const schema = SCHEMAS[colName];
-      const q = state.filters.q.toLowerCase();
-      const status = state.filters.status;
-
-      const items = state.data[colName].filter((item) => {
-        if (schema.hasPublish && status === "published" && !item.published) return false;
-        if (schema.hasPublish && status === "draft" && item.published) return false;
-        if (!q) return true;
-        return JSON.stringify(item).toLowerCase().includes(q);
-      });
-
-      $("mainArea").innerHTML = `
-        <div class="panel">
-          <div class="toolbar">
-            <div class="toolbar-left">
-              <input id="cmsSearch" class="input" style="max-width:280px;" placeholder="Search ${esc(schema.label.toLowerCase())}..." value="${esc(state.filters.q)}" />
-              ${schema.hasPublish ? `
-                <select id="cmsStatusFilter" class="select" style="max-width:170px;">
-                  <option value="all" ${status === "all" ? "selected" : ""}>All Status</option>
-                  <option value="published" ${status === "published" ? "selected" : ""}>Published</option>
-                  <option value="draft" ${status === "draft" ? "selected" : ""}>Draft</option>
-                </select>` : ""}
-            </div>
-            <button class="btn btn-primary" id="cmsAddBtn">+ Add ${esc(schema.singular)}</button>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Title / Name</th>
-                  ${colName !== "categories" ? "<th>Category</th>" : ""}
-                  ${schema.hasPublish ? "<th>Status</th>" : ""}
-                  <th>Updated</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${items.length ? items.map((item) => `
-                  <tr>
-                    <td>
-                      <strong>${esc(item[schema.titleField] || "(Untitled)")}</strong>
-                      ${item.author ? `<div class="helper">By ${esc(item.author)}</div>` : ""}
-                      ${item.guestName ? `<div class="helper">Guest: ${esc(item.guestName)}</div>` : ""}
-                      ${item.episodeNumber ? `<div class="helper">Episode #${esc(item.episodeNumber)}</div>` : ""}
-                      ${colName === "categories" && item.description ? `<div class="helper">${esc(item.description)}</div>` : ""}
-                    </td>
-                    ${colName !== "categories" ? `<td>${esc(item.category || "—")}</td>` : ""}
-                    ${schema.hasPublish ? `<td>
-                      <span class="badge ${item.published ? "badge-published" : "badge-draft"}">${item.published ? "Published" : "Draft"}</span>
-                      ${item.featured ? `<span class="badge" style="margin-left:0.25rem;">Featured</span>` : ""}
-                    </td>` : ""}
-                    <td>${esc(formatDate(item.updatedAt || item.createdAt))}</td>
-                    <td class="actions-cell">
-                      <button class="btn btn-outline btn-sm" data-edit="${esc(item.id)}">Edit</button>
-                      <button class="btn btn-outline btn-sm" data-preview="${esc(item.id)}">Preview</button>
-                      ${schema.hasPublish ? `<button class="btn btn-outline btn-sm" data-toggle-pub="${esc(item.id)}">${item.published ? "Unpublish" : "Publish"}</button>` : ""}
-                      ${schema.hasFeatured ? `<button class="btn btn-outline btn-sm" data-toggle-feat="${esc(item.id)}">${item.featured ? "Unfeature" : "Feature"}</button>` : ""}
-                      <button class="btn btn-danger btn-sm" data-del="${esc(item.id)}">Delete</button>
-                    </td>
-                  </tr>`).join("") : `<tr><td colspan="5" class="helper" style="text-align:center; padding:1.5rem;">No records found.</td></tr>`}
-              </tbody>
-            </table>
-          </div>
-        </div>`;
-
-      $("cmsSearch").addEventListener("input", (e) => { state.filters.q = e.target.value; renderCmsSection(colName); });
-      if ($("cmsStatusFilter")) $("cmsStatusFilter").addEventListener("change", (e) => { state.filters.status = e.target.value; renderCmsSection(colName); });
-      $("cmsAddBtn").addEventListener("click", () => openCmsFormModal(colName, null));
-
-      $("mainArea").querySelectorAll("[data-edit]").forEach((b) => {
-        b.addEventListener("click", () => openCmsFormModal(colName, state.data[colName].find((x) => x.id === b.dataset.edit)));
-      });
-      $("mainArea").querySelectorAll("[data-preview]").forEach((b) => {
-        b.addEventListener("click", () => openPreviewModal(colName, state.data[colName].find((x) => x.id === b.dataset.preview)));
-      });
-      $("mainArea").querySelectorAll("[data-toggle-pub]").forEach((b) => {
-        b.addEventListener("click", () => quickPatchItem(colName, b.dataset.togglePub, "published"));
-      });
-      $("mainArea").querySelectorAll("[data-toggle-feat]").forEach((b) => {
-        b.addEventListener("click", () => quickPatchItem(colName, b.dataset.toggleFeat, "featured"));
-      });
-      $("mainArea").querySelectorAll("[data-del]").forEach((b) => {
-        b.addEventListener("click", () => confirmDeleteItem(colName, b.dataset.del));
-      });
-    }
-
-    function openCmsFormModal(colName, existing) {
-      const schema = SCHEMAS[colName];
-      const catNames = state.data.categories.map((c) => c.name).filter(Boolean);
-      const formHtml = schema.fields.map((f) => {
-        const val = existing ? (existing[f.name] ?? "") : (f.name === "registrationOpen" ? true : "");
-        if (f.type === "checkbox") {
-          return `<div class="form-group"><label style="display:flex; gap:0.5rem; align-items:center; cursor:pointer;">
-            <input type="checkbox" name="${esc(f.name)}" ${val ? "checked" : ""} /> <span>${esc(f.label)}</span></label></div>`;
-        }
-        if (f.type === "textarea") {
-          return `<div class="form-group"><label>${esc(f.label)}${f.required ? " *" : ""}</label>
-            <textarea class="textarea" name="${esc(f.name)}" rows="${f.rows || 4}" ${f.required ? "required" : ""}>${esc(val)}</textarea></div>`;
-        }
-        if (f.type === "category") {
-          return `<div class="form-group"><label>${esc(f.label)}${f.required ? " *" : ""}</label>
-            <input class="input" list="catDatalist" name="${esc(f.name)}" value="${esc(val)}" ${f.required ? "required" : ""} placeholder="Select or type a category" />
-            <datalist id="catDatalist">${catNames.map((c) => `<option value="${esc(c)}"></option>`).join("")}</datalist></div>`;
-        }
-        return `<div class="form-group"><label>${esc(f.label)}${f.required ? " *" : ""}</label>
-          <input class="input" type="${esc(f.type === "url" ? "url" : f.type)}" name="${esc(f.name)}" value="${esc(val)}" ${f.required ? "required" : ""} ${f.type === "url" ? 'placeholder="https://..."' : ""} /></div>`;
-      }).join("");
-
-      openModal(
-        `${existing ? "Edit" : "New"} ${schema.singular}`,
-        `<form id="cmsItemForm">${formHtml}
-          <div style="display:flex; gap:0.5rem; justify-content:flex-end; margin-top:1rem;">
-            <button type="button" class="btn btn-outline" id="cancelCmsForm">Cancel</button>
-            <button type="submit" class="btn btn-primary" id="saveCmsForm">${existing ? "Save Changes" : "Create"}</button>
-          </div>
-        </form>`
-      );
-
-      $("cancelCmsForm").addEventListener("click", closeModal);
-      $("cmsItemForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const payload = {};
-
-        for (const f of schema.fields) {
-          if (f.type === "checkbox") {
-            payload[f.name] = Boolean(e.target.elements[f.name].checked);
-          } else if (f.type === "number") {
-            payload[f.name] = Number(fd.get(f.name)) || 0;
-          } else {
-            const v = String(fd.get(f.name) || "").trim();
-            if (f.type === "url" && v && !validateHttpsUrl(v)) {
-              return toast(`${f.label} must be a valid https:// URL.`, "error");
-            }
-            payload[f.name] = v;
-          }
-        }
-
-        payload.updatedAt = serverTimestamp();
-        payload.updatedBy = state.adminUser.uid;
-        if (!existing) {
-          payload.createdAt = serverTimestamp();
-          payload.createdBy = state.adminUser.uid;
-        }
-
-        $("saveCmsForm").disabled = true;
+      const toggleBtn = e.target.closest('[data-toggle-pub]');
+      if (toggleBtn) {
+        const col = toggleBtn.dataset.togglePub, id = toggleBtn.dataset.id;
+        const item = store[col]?.find(x => x.id === id);
+        if (!item) return;
+        const nextPub = !isLive(item);
         try {
-          if (existing) {
-            await updateDoc(doc(db, colName, existing.id), payload);
-            toast(`${schema.singular} updated.`, "success");
-          } else {
-            await addDoc(collection(db, colName), payload);
-            toast(`${schema.singular} created.`, "success");
-          }
-          closeModal();
-          await loadAllCollections();
-        } catch (err) {
-          console.error(err);
-          toast("Save failed: " + err.message, "error");
-        } finally {
-          $("saveCmsForm").disabled = false;
-        }
-      });
-    }
-
-    function openPreviewModal(colName, item) {
-      if (!item) return;
-      const schema = SCHEMAS[colName];
-      const rows = schema.fields.map((f) => {
-        const v = item[f.name];
-        const display = f.type === "url" && validateHttpsUrl(v)
-          ? `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>`
-          : esc(typeof v === "boolean" ? (v ? "Yes" : "No") : (v || "—"));
-        return `<div style="margin-bottom:0.65rem;"><strong>${esc(f.label)}:</strong><div style="white-space:pre-wrap; color:var(--text-muted);">${display}</div></div>`;
-      }).join("");
-      openModal(`Preview: ${item[schema.titleField] || ""}`, rows);
-    }
-
-    async function quickPatchItem(colName, id, field) {
-      const item = state.data[colName].find((x) => x.id === id);
-      if (!item) return;
-      try {
-        await updateDoc(doc(db, colName, id), {
-          [field]: !item[field],
-          updatedAt: serverTimestamp(),
-          updatedBy: state.adminUser.uid
-        });
-        toast(`Updated ${field} status.`, "success");
-        await loadAllCollections();
-      } catch (err) {
-        toast("Update failed: " + err.message, "error");
+          await fsMod.setDoc(fsMod.doc(db, col, id), {
+            published: nextPub,
+            status: nextPub ? 'published' : 'draft',
+            updatedAt: fsMod.serverTimestamp()
+          }, { merge: true });
+          toast(nextPub ? 'Published to public site.' : 'Unpublished (hidden from public).');
+        } catch (err) { toast('Update failed: ' + (err?.message || ''), true); }
+        return;
       }
-    }
 
-    function confirmDeleteItem(colName, id) {
-      const schema = SCHEMAS[colName];
-      const item = state.data[colName].find((x) => x.id === id);
-      openModal(
-        `Delete ${schema.singular}?`,
-        `<p>Are you sure you want to permanently delete <strong>${esc(item?.[schema.titleField] || id)}</strong>? This action cannot be undone.</p>
-         <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
-           <button class="btn btn-outline" id="cancelDelBtn">Cancel</button>
-           <button class="btn btn-danger" id="confirmDelBtn">Permanently Delete</button>
-         </div>`
-      );
-      $("cancelDelBtn").addEventListener("click", closeModal);
-      $("confirmDelBtn").addEventListener("click", async () => {
-        $("confirmDelBtn").disabled = true;
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn) {
+        const col = delBtn.dataset.del, id = delBtn.dataset.id, label = delBtn.dataset.label || 'this item';
+        confirmAction('Delete Permanently', `Delete "${label}"? This immediately removes it from Firestore and the public website.`, async () => {
+          await fsMod.deleteDoc(fsMod.doc(db, col, id));
+          toast('Item deleted.');
+        });
+        return;
+      }
+
+      const appBtn = e.target.closest('[data-app-status]');
+      if (appBtn) {
         try {
-          await deleteDoc(doc(db, colName, id));
-          closeModal();
-          toast("Deleted successfully.", "success");
-          await loadAllCollections();
-        } catch (err) {
-          toast("Delete failed: " + err.message, "error");
-          $("confirmDelBtn").disabled = false;
-        }
-      });
-    }
-
-    // ---------------- MEMBERSHIP MANAGEMENT ----------------
-    function renderMembers() {
-      const merged = state.data.members.map((m) => {
-        const u = state.data.users.find((x) => x.uid === m.uid || x.id === m.id) || {};
-        return { ...u, ...m, id: m.id };
-      });
-      const countries = [...new Set(merged.map((m) => m.country).filter(Boolean))].sort();
-      const q = state.filters.q.toLowerCase();
-      const st = state.filters.status;
-      const ctry = state.filters.country;
-
-      const filtered = merged.filter((m) => {
-        if (st !== "all" && (m.applicationStatus || "pending") !== st) return false;
-        if (ctry !== "all" && m.country !== ctry) return false;
-        if (!q) return true;
-        return `${m.fullName} ${m.email} ${m.country} ${m.interests}`.toLowerCase().includes(q);
-      });
-
-      $("mainArea").innerHTML = `
-        <div class="panel">
-          <div class="toolbar">
-            <div class="toolbar-left">
-              <input id="memSearch" class="input" style="max-width:250px;" placeholder="Search member name, email..." value="${esc(state.filters.q)}" />
-              <select id="memStatusFilter" class="select" style="max-width:160px;">
-                <option value="all" ${st === "all" ? "selected" : ""}>All Status</option>
-                <option value="pending" ${st === "pending" ? "selected" : ""}>Pending</option>
-                <option value="approved" ${st === "approved" ? "selected" : ""}>Approved</option>
-                <option value="rejected" ${st === "rejected" ? "selected" : ""}>Rejected</option>
-              </select>
-              <select id="memCountryFilter" class="select" style="max-width:170px;">
-                <option value="all">All Countries</option>
-                ${countries.map((c) => `<option value="${esc(c)}" ${ctry === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
-              </select>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Student</th><th>Country &amp; Level</th><th>Consent</th><th>Status</th><th>Applied</th><th>Actions</th></tr>
-              </thead>
-              <tbody>
-                ${filtered.length ? filtered.map((m) => `
-                  <tr>
-                    <td><strong>${esc(m.fullName || "Unnamed")}</strong><div class="helper">${esc(m.email || m.uid)}</div></td>
-                    <td>${esc(m.country || "—")}<div class="helper">${esc(m.educationLevel || "")} ${m.ageRange ? `(${esc(m.ageRange)})` : ""}</div></td>
-                    <td><span class="badge">${esc(m.consentStatus || "—")}</span></td>
-                    <td><span class="badge badge-${esc(m.applicationStatus || "pending")}">${esc((m.applicationStatus || "pending").toUpperCase())}</span></td>
-                    <td>${esc(formatDate(m.appliedAt))}</td>
-                    <td class="actions-cell">
-                      <button class="btn btn-outline btn-sm" data-view-mem="${esc(m.id)}">Profile</button>
-                      <button class="btn btn-success btn-sm" data-set-mem="${esc(m.id)}" data-val="approved">Approve</button>
-                      <button class="btn btn-danger btn-sm" data-set-mem="${esc(m.id)}" data-val="rejected">Reject</button>
-                      <button class="btn btn-outline btn-sm" data-set-mem="${esc(m.id)}" data-val="pending">Pending</button>
-                    </td>
-                  </tr>`).join("") : `<tr><td colspan="6" class="helper" style="text-align:center; padding:1.5rem;">No membership applications match your filters.</td></tr>`}
-              </tbody>
-            </table>
-          </div>
-        </div>`;
-
-      $("memSearch").addEventListener("input", (e) => { state.filters.q = e.target.value; renderMembers(); });
-      $("memStatusFilter").addEventListener("change", (e) => { state.filters.status = e.target.value; renderMembers(); });
-      $("memCountryFilter").addEventListener("change", (e) => { state.filters.country = e.target.value; renderMembers(); });
-
-      $("mainArea").querySelectorAll("[data-view-mem]").forEach((b) => {
-        b.addEventListener("click", () => {
-          const m = merged.find((x) => x.id === b.dataset.viewMem);
-          if (!m) return;
-          openModal(
-            `Student Profile: ${m.fullName || m.email || m.uid}`,
-            `<p><strong>Email:</strong> ${esc(m.email || "—")}<br />
-             <strong>Country:</strong> ${esc(m.country || "—")}<br />
-             <strong>Age Range:</strong> ${esc(m.ageRange || "—")}<br />
-             <strong>Education:</strong> ${esc(m.educationLevel || "—")}<br />
-             <strong>Interests:</strong> ${esc(m.interests || "—")}<br />
-             <strong>Consent Status:</strong> ${esc(m.consentStatus || "—")}<br />
-             ${m.guardianName ? `<strong>Guardian:</strong> ${esc(m.guardianName)} (${esc(m.guardianEmail || "")})<br />` : ""}
-             <strong>Status:</strong> ${esc(m.applicationStatus || "pending")}</p>
-             <p><strong>Introduction:</strong><br />${esc(m.introduction || "—")}</p>`
-          );
-        });
-      });
-
-      $("mainArea").querySelectorAll("[data-set-mem]").forEach((b) => {
-        b.addEventListener("click", async () => {
-          try {
-            await updateDoc(doc(db, "members", b.dataset.setMem), {
-              applicationStatus: b.dataset.val,
-              reviewedAt: serverTimestamp(),
-              reviewedBy: state.adminUser.uid
-            });
-            toast(`Membership set to ${b.dataset.val}.`, "success");
-            await loadAllCollections();
-          } catch (err) {
-            toast("Update failed: " + err.message, "error");
-          }
-        });
-      });
-    }
-
-    // ---------------- EVENT APPLICATIONS MANAGEMENT ----------------
-    function csvCell(val) {
-      let s = String(val ?? "");
-      if (/^[=+\-@]/.test(s)) s = "'" + s; // Prevent CSV formula injection
-      return `"${s.replace(/"/g, '""')}"`;
-    }
-
-    function renderApplications() {
-      const q = state.filters.q.toLowerCase();
-      const st = state.filters.status;
-      const filtered = state.data.applications.filter((a) => {
-        if (st !== "all" && (a.status || "pending") !== st) return false;
-        if (!q) return true;
-        return `${a.applicantName} ${a.applicantEmail} ${a.eventName}`.toLowerCase().includes(q);
-      });
-
-      $("mainArea").innerHTML = `
-        <div class="panel">
-          <div class="toolbar">
-            <div class="toolbar-left">
-              <input id="appSearch" class="input" style="max-width:260px;" placeholder="Search applicant or event..." value="${esc(state.filters.q)}" />
-              <select id="appStatusFilter" class="select" style="max-width:160px;">
-                <option value="all" ${st === "all" ? "selected" : ""}>All Status</option>
-                <option value="pending" ${st === "pending" ? "selected" : ""}>Pending</option>
-                <option value="approved" ${st === "approved" ? "selected" : ""}>Approved</option>
-                <option value="rejected" ${st === "rejected" ? "selected" : ""}>Rejected</option>
-              </select>
-            </div>
-            <button class="btn btn-outline" id="exportCsvBtn">Export CSV</button>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Applicant</th><th>Event</th><th>Status</th><th>Submitted</th><th>Actions</th></tr>
-              </thead>
-              <tbody>
-                ${filtered.length ? filtered.map((a) => `
-                  <tr>
-                    <td><strong>${esc(a.applicantName || "—")}</strong><div class="helper">${esc(a.applicantEmail || "")}</div></td>
-                    <td>${esc(a.eventName || a.eventId)}</td>
-                    <td><span class="badge badge-${esc(a.status || "pending")}">${esc((a.status || "pending").toUpperCase())}</span></td>
-                    <td>${esc(formatDate(a.submittedAt))}</td>
-                    <td class="actions-cell">
-                      <button class="btn btn-outline btn-sm" data-view-app="${esc(a.id)}">Details</button>
-                      <button class="btn btn-success btn-sm" data-set-app="${esc(a.id)}" data-val="approved">Approve</button>
-                      <button class="btn btn-danger btn-sm" data-set-app="${esc(a.id)}" data-val="rejected">Reject</button>
-                    </td>
-                  </tr>`).join("") : `<tr><td colspan="5" class="helper" style="text-align:center; padding:1.5rem;">No event applications found.</td></tr>`}
-              </tbody>
-            </table>
-          </div>
-        </div>`;
-
-      $("appSearch").addEventListener("input", (e) => { state.filters.q = e.target.value; renderApplications(); });
-      $("appStatusFilter").addEventListener("change", (e) => { state.filters.status = e.target.value; renderApplications(); });
-
-      $("exportCsvBtn").addEventListener("click", () => {
-        const header = ["Applicant Name", "Email", "Event", "Status", "Affiliation", "Statement", "Submitted"].map(csvCell).join(",");
-        const rows = filtered.map((a) => [
-          a.applicantName, a.applicantEmail, a.eventName || a.eventId, a.status || "pending",
-          a.applicationData?.affiliation || "", a.applicationData?.statement || "", formatDate(a.submittedAt)
-        ].map(csvCell).join(","));
-        const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `tsc-event-applications-${new Date().toISOString().slice(0, 10)}.csv`;
-        link.click();
-        URL.revokeObjectURL(url);
-      });
-
-      $("mainArea").querySelectorAll("[data-view-app]").forEach((b) => {
-        b.addEventListener("click", () => {
-          const a = filtered.find((x) => x.id === b.dataset.viewApp);
-          if (!a) return;
-          openModal(
-            `Application: ${a.applicantName || a.applicantEmail}`,
-            `<p><strong>Event:</strong> ${esc(a.eventName || a.eventId)}<br />
-             <strong>Email:</strong> ${esc(a.applicantEmail || "—")}<br />
-             <strong>Affiliation:</strong> ${esc(a.applicationData?.affiliation || "—")}<br />
-             <strong>Status:</strong> ${esc(a.status || "pending")}</p>
-             <p><strong>Statement:</strong><br />${esc(a.applicationData?.statement || "—")}</p>`
-          );
-        });
-      });
-
-      $("mainArea").querySelectorAll("[data-set-app]").forEach((b) => {
-        b.addEventListener("click", async () => {
-          try {
-            await updateDoc(doc(db, "applications", b.dataset.setApp), {
-              status: b.dataset.val,
-              reviewedAt: serverTimestamp(),
-              reviewedBy: state.adminUser.uid
-            });
-            toast(`Application marked ${b.dataset.val}.`, "success");
-            await loadAllCollections();
-          } catch (err) {
-            toast("Update failed: " + err.message, "error");
-          }
-        });
-      });
-    }
+          await fsMod.setDoc(fsMod.doc(db, 'applications', appBtn.dataset.id), {
+            status: appBtn.dataset.appStatus,
+            updatedAt: fsMod.serverTimestamp()
+          }, { merge: true });
+          toast(`Application marked as ${appBtn.dataset.appStatus}.`);
+        } catch (err) { toast('Could not update status: ' + (err?.message || ''), true); }
+      }
+    });
   </script>
 </body>
 </html>
